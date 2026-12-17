@@ -5,6 +5,7 @@
     "ng": "ng",
     "dev": "ng serve",
     "build": "ng build",
+    "start": "node server.js",
     "watch": "ng build --watch --configuration development"
   },
   "prettier": {

@@ -68,20 +68,21 @@ Copy `api/.env.example` to `api/.env` and fill in the values before running the 
 
 Note: in production, CORS only allows the exact origins listed in `CORS_ORIGINS`.
 
-## Deploying the Angular apps
+## Deploying the Angular apps (Railway)
 
 Before building, set the API URL in both:
 
 - `customer/src/environments/environment.prod.ts`
 - `admin/src/environments/environment.prod.ts`
 
-Build each app:
+Each app is its own Railway service from the same repository:
 
-```bash
-npm --prefix customer run build
-npm --prefix admin run build
-```
+1. In the Railway project, add a new service from the `BigMich026/dvl` repo.
+2. Set its **Root Directory** to `customer` (or `admin`).
+3. Railway uses the app's `railway.json`: it runs `npm install --include=dev && npm run build` and starts `node server.js` (a small SPA server that falls back to `index.html` for Angular routes).
+4. Under **Settings → Networking**, generate a public domain for the service.
+5. Add the generated customer and admin origins to the API service's `CORS_ORIGINS` variable (comma-separated, exact origins, no trailing slash) and redeploy the API.
 
-Deploy `customer/dist/customer/browser` and `admin/dist/admin/browser` as static SPAs with a rewrite-all fallback to `index.html` so client routes work on refresh.
+No variables are required on the frontend services beyond what Railway injects (`PORT`).
 
 When moving from the temporary Railway domain to the custom domain later: update both `environment.prod.ts` files, add the new frontend origins to `CORS_ORIGINS`, and redeploy.
