@@ -1,0 +1,186 @@
+<section class="md:py-32 py-24 flex justify-center bg-slate-50 min-h-[100vh]">
+  <div class="md:w-[65%] w-[90%] flex flex-col gap-8 md:py-16">
+    @switch (state()) {
+      @case ('loading') {
+        <div class="py-24 flex flex-col items-center gap-3 text-center" role="status">
+          <div class="w-8 h-8 rounded-full border-4 border-slate-200 border-t-[#FB8E3A] animate-spin"></div>
+          <p class="text-sm font-medium text-[#49709c]">Loading tracking information...</p>
+        </div>
+      }
+
+      @case ('not-found') {
+        <div class="text-center flex flex-col gap-3 py-8">
+          <h1 class="text-lg font-semibold">
+            We couldn't find any package matching the tracking ID you entered.
+          </h1>
+          <p class="text-sm text-[#49709c]">
+            Please double-check the ID or contact support if the issue persists.
+          </p>
+        </div>
+      }
+
+      @case ('error') {
+        <div class="text-center flex flex-col gap-3 py-8">
+          <h1 class="text-lg font-semibold">Something went wrong</h1>
+          <p class="text-sm text-[#49709c]">
+            We could not load this tracking information right now. Please try again shortly.
+          </p>
+        </div>
+      }
+
+      @case ('success') {
+        @if (result(); as info) {
+          <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-widest text-[#49709c]">Tracking ID</p>
+              <h1 class="text-lg font-semibold">
+                <span class="underline leading-10 text-[#FB8E3A]">{{ info.trackingNumber }}</span>
+              </h1>
+            </div>
+            <span class="inline-flex items-center gap-2 self-start rounded-full border px-4 py-1.5 text-sm font-semibold" [ngClass]="statusPillClass(info.status)">
+              <span class="h-2 w-2 rounded-full bg-current"></span>
+              {{ statusLabel(info.status) }}
+            </span>
+          </div>
+
+          <!-- Shipment details -->
+          <div class="border-[4px] border-gray-200 p-6 rounded-lg flex flex-col gap-6 bg-white">
+            <div class="flex flex-col gap-1">
+              <h3 class="text-xl font-semibold text-[#FB8E3A]">Shipment Details</h3>
+              <p class="text-sm text-gray-600">
+                <span class="font-bold mr-2">Current Location:</span>{{ info.currentLocation || 'In transit' }}
+                <span class="mx-3 text-gray-300">|</span>
+                <span class="font-bold mr-2">Estimated Delivery:</span>
+                @if (info.eta) {
+                  {{ info.eta | date: 'longDate' }} at {{ info.eta | date: 'shortTime' }}
+                } @else {
+                  To be confirmed
+                }
+              </p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-6 border-t border-gray-200 pt-5">
+              <!-- Package -->
+              <div class="flex flex-col gap-2">
+                <h4 class="text-base font-semibold text-[#FB8E3A]">Package Details</h4>
+                <div class="text-sm text-gray-600 space-y-1">
+                  <p><span class="font-bold mr-2">Item:</span>{{ info.package.description }}</p>
+                  @if (info.package.type) {
+                    <p><span class="font-bold mr-2">Type:</span>{{ packageTypeLabel(info.package.type) }}</p>
+                  }
+                  <p><span class="font-bold mr-2">Quantity:</span>{{ info.package.quantity }}</p>
+                  @if (info.package.weightKg !== null) {
+                    <p><span class="font-bold mr-2">Weight:</span>{{ info.package.weightKg }} kg</p>
+                  }
+                  @if (info.package.serviceType) {
+                    <p><span class="font-bold mr-2">Service:</span>{{ serviceTypeLabel(info.package.serviceType) }}</p>
+                  }
+                </div>
+              </div>
+
+              <!-- Sender -->
+              <div class="flex flex-col gap-2 md:border-l md:border-gray-200 md:pl-6">
+                <h4 class="text-base font-semibold text-[#FB8E3A]">Sender Details</h4>
+                <div class="text-sm text-gray-600 space-y-1">
+                  <p><span class="font-bold mr-2">Name:</span>{{ info.sender.name }}</p>
+                  @if (info.sender.phone) {
+                    <p><span class="font-bold mr-2">Phone:</span>{{ info.sender.phone }}</p>
+                  }
+                  <p><span class="font-bold mr-2">Pickup address:</span>{{ info.sender.address }}</p>
+                </div>
+              </div>
+
+              <!-- Receiver (you) -->
+              <div class="flex flex-col gap-2 lg:border-l lg:border-gray-200 lg:pl-6">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 class="text-base font-semibold text-[#FB8E3A]">Receiver Details</h4>
+                  <span class="rounded-full bg-[#FB8E3A] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">This is you</span>
+                </div>
+                <div class="text-sm text-gray-600 space-y-1">
+                  <p><span class="font-bold mr-2">Name:</span>{{ info.receiver.name }}</p>
+                  @if (info.receiver.phone) {
+                    <p><span class="font-bold mr-2">Phone:</span>{{ info.receiver.phone }}</p>
+                  }
+                  <p><span class="font-bold mr-2">Delivery address:</span>{{ info.receiver.address }}</p>
+                  @if (info.receiver.note) {
+                    <p><span class="font-bold mr-2">Landmark:</span>{{ info.receiver.note }}</p>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-lg font-semibold">Tracking Summary</h2>
+            @if (info.timeline.length) {
+              <div class="flex flex-col mt-6 gap-2">
+                @for (event of info.timeline; track $index) {
+                  <div class="flex items-start gap-4">
+                    <div class="flex flex-col items-center min-h-[100px]">
+                      <div
+                        class="w-4 h-4 rounded-full bg-blue-500"
+                        [class.ring-2]="$last"
+                        [class.ring-blue-500]="$last"
+                        [class.active]="$last"
+                      ></div>
+                      @if (!$last) {
+                        <div class="flex-1 w-[5px] bg-blue-500"></div>
+                      }
+                    </div>
+                    <div class="flex-1">
+                      <p class="text-gray-600 font-semibold">{{ statusLabel(event.status) }}</p>
+                      @if (event.location) {
+                        <span class="block text-sm font-medium my-1">{{ event.location }}</span>
+                      }
+                      @if (event.note) {
+                        <p class="text-sm text-gray-600 my-1">{{ event.note }}</p>
+                      }
+                      <span class="block text-xs font-medium">
+                        {{ event.date | date: 'longDate' }} at {{ event.date | date: 'shortTime' }}
+                      </span>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="mt-4 text-sm text-gray-600">No tracking updates yet. Check back soon.</p>
+            }
+          </div>
+        }
+      }
+    }
+
+    <div class="flex flex-col items-center justify-center mt-24">
+      <h1>Want to track another package?</h1>
+      <form
+        [formGroup]="form"
+        (ngSubmit)="trackAnother()"
+        class="w-full flex md:flex-row flex-col items-center justify-center gap-6 mt-8"
+        novalidate
+      >
+        <div
+          class="bg-white flex items-center border border-gray-300 rounded-[8px] px-3"
+          [class.invalid]="formInvalid"
+        >
+          <div class="text-[#49709c] flex bg-slate-50 items-center justify-center pl-[15px] border-r-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
+              <path
+                d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"
+              ></path>
+            </svg>
+          </div>
+          <input
+            type="text"
+            formControlName="trackingId"
+            placeholder="Enter your tracking number"
+            class="p-3 text-sm focus:outline-none md:min-w-[400px] min-w-[250px]"
+            required
+          />
+        </div>
+        <button type="submit" class="bg-blue-500 text-white px-16 py-3 rounded-[6px] text-sm font-semibold cursor-pointer">
+          Track
+        </button>
+      </form>
+    </div>
+  </div>
+</section>

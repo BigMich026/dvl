@@ -1,0 +1,42 @@
+<section class="md:py-32 py-24 flex justify-center bg-slate-50 md:min-h-[100vh]">
+  <div class="md:w-[65%] w-[90%] flex flex-col gap-8 md:py-16 text-center">
+    <h1 class="text-lg font-semibold">
+      We couldn't find any package matching the tracking ID you entered, or the page you're trying
+      to reach doesn't exist.
+    </h1>
+    <p class="">Please double-check the ID or contact support if the issue persists.</p>
+
+    <div class="flex flex-col items-center justify-center mt-24">
+      <h1>Want to track another package?</h1>
+      <form
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+        class="w-full flex md:flex-row flex-col items-center justify-center gap-6 mt-8"
+        novalidate
+      >
+        <div
+          class="bg-white flex items-center border border-gray-300 rounded-[8px] px-3"
+          [class.invalid]="trackingInvalid"
+        >
+          <div class="text-[#49709c] flex bg-slate-50 items-center justify-center pl-[15px] border-r-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
+              <path
+                d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"
+              ></path>
+            </svg>
+          </div>
+          <input
+            type="text"
+            formControlName="trackingId"
+            placeholder="Enter your tracking number"
+            class="p-3 text-sm focus:outline-none md:min-w-[400px] min-w-[250px]"
+            required
+          />
+        </div>
+        <button type="submit" class="bg-blue-500 text-white px-16 py-3 rounded-[6px] text-sm font-semibold cursor-pointer">
+          Track
+        </button>
+      </form>
+    </div>
+  </div>
+</section>

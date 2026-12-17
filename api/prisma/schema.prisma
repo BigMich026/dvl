@@ -1,0 +1,151 @@
+// Prisma schema for the Delivery Tracker API.
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DeliveryStatus {
+  SCHEDULED
+  PICKED_UP
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
+  DELIVERED
+  EXCEPTION
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+enum PackageType {
+  DOCUMENT
+  PARCEL
+  FRAGILE
+  PERISHABLE
+  OTHER
+}
+
+enum ServiceType {
+  STANDARD
+  EXPRESS
+  SAME_DAY
+}
+
+// One record per order placed.
+model Order {
+  id String @id @default(uuid())
+
+  // Sender (who hands over the package)
+  senderName    String
+  senderPhone   String?
+  senderEmail   String?
+  pickupAddress String
+  pickupNote    String?
+
+  // Receiver (the customer tracking the package)
+  receiverName    String
+  receiverPhone   String?
+  receiverEmail   String?
+  deliveryAddress String
+  deliveryNote    String?
+
+  // Package
+  packageDescription String
+  packageType        PackageType?
+  quantity           Int         @default(1)
+  weightKg           Float?
+  declaredValue      Float?
+  packageNote        String?
+
+  // Shipment metadata
+  referenceNumber String?
+  serviceType     ServiceType?
+
+  createdAt  DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime   @updatedAt @db.Timestamptz(3)
+  deliveries Delivery[]
+
+  @@map("orders")
+}
+
+// One record per parcel being moved. Only safe fields are exposed publicly.
+model Delivery {
+  id              String          @id @default(uuid())
+  orderId         String
+  order           Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  trackingNumber  String          @unique
+  status          DeliveryStatus  @default(SCHEDULED)
+  currentLocation String?
+  eta             DateTime?       @db.Timestamptz(3)
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime        @updatedAt @db.Timestamptz(3)
+  events          DeliveryEvent[]
+
+  @@index([orderId])
+  @@map("deliveries")
+}
+
+// Status history / tracking timeline for each delivery.
+model DeliveryEvent {
+  id          String         @id @default(uuid())
+  deliveryId  String
+  delivery    Delivery       @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  status      DeliveryStatus
+  location    String?
+  note        String?
+  createdById String?
+  createdBy   AdminUser?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@index([deliveryId])
+  @@map("delivery_events")
+}
+
+// Staff accounts. passwordHash and totpSecret are never stored in plain text.
+model AdminUser {
+  id           String          @id @default(uuid())
+  email        String          @unique
+  passwordHash String
+  totpSecret   String // AES-256-GCM ciphertext
+  role         Role            @default(STAFF)
+  createdAt    DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime        @updatedAt @db.Timestamptz(3)
+  events       DeliveryEvent[]
+  auditLogs    AuditLog[]
+
+  @@map("admin_users")
+}
+
+// One-time invite links. tokenHash is stored, never the raw token.
+model Invite {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  email     String
+  role      Role      @default(STAFF)
+  expiresAt DateTime  @db.Timestamptz(3)
+  usedAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@map("invites")
+}
+
+// Record of admin actions (who changed what, when).
+model AuditLog {
+  id        String    @id @default(uuid())
+  userId    String?
+  user      AdminUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  target    String?
+  details   Json?
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("audit_log")
+}

@@ -1,0 +1,195 @@
+<div class="grid min-h-screen bg-slate-50 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+  <!-- Branding panel -->
+  <section class="hero relative hidden flex-col justify-between overflow-hidden p-10 text-white lg:flex xl:p-14">
+    <a routerLink="/login" class="flex items-center gap-3">
+      <img src="/images/logo.svg" alt="DVL Express" class="h-14 w-auto brightness-0 invert" />
+    </a>
+
+    <div class="max-w-md">
+      <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-[#fb8e3a] ring-1 ring-white/15">
+        Operations console
+      </span>
+      <h1 class="mt-5 text-4xl font-bold leading-tight xl:text-5xl">
+        Every delivery,<br />
+        <span class="text-[#fb8e3a]">every step</span> in your hands.
+      </h1>
+      <p class="mt-4 text-base leading-relaxed text-slate-300">
+        Create orders, dispatch shipments, update statuses and keep customers informed with live
+        tracking from pickup to doorstep.
+      </p>
+
+      <ul class="mt-8 space-y-3 text-sm text-slate-200">
+        <li class="flex items-center gap-3">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#fb8e3a]/20 text-[#fb8e3a]">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </span>
+          Create new delivery orders in seconds
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#fb8e3a]/20 text-[#fb8e3a]">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12h4l3-8 4 16 3-8h4" />
+            </svg>
+          </span>
+          Update shipment status and location in real time
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#fb8e3a]/20 text-[#fb8e3a]">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4" />
+            </svg>
+          </span>
+          Invite teammates and review every audit trail
+        </li>
+      </ul>
+    </div>
+
+    <p class="text-xs text-slate-400">© {{ currentYear }} DVL Express. All rights reserved.</p>
+  </section>
+
+  <!-- Form panel -->
+  <section class="flex flex-col justify-center px-5 py-10 sm:px-10 lg:px-16">
+    <div class="mx-auto w-full max-w-md">
+      <div class="mb-8 flex flex-col items-center text-center lg:hidden">
+        <img src="/images/logo.svg" alt="DVL Express" class="h-14 w-auto" />
+        <span class="mt-2 rounded-full bg-[#fb8e3a]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#b45309]">Admin</span>
+      </div>
+
+      @if (step() === 'credentials') {
+        <div class="admin-card p-7 sm:p-8">
+          <h2 class="text-2xl font-bold text-[#0d141c]">Sign in</h2>
+          <p class="mt-1 text-sm text-[#49709c]">Enter your admin credentials to continue.</p>
+
+          @if (error()) {
+            <div class="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+              <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 8v4M12 16h.01" />
+              </svg>
+              <span>{{ error() }}</span>
+            </div>
+          }
+
+          <form class="mt-6 space-y-5" [formGroup]="credentialsForm" (ngSubmit)="submitCredentials()" novalidate>
+            <div>
+              <label for="email" class="admin-label">Email address</label>
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                autocomplete="username"
+                placeholder="you@dvlexpress.services"
+                class="admin-input"
+                [ngClass]="fieldInvalid('credentials', 'email') ? 'admin-input-invalid' : ''"
+              />
+              @if (fieldInvalid('credentials', 'email')) {
+                <p class="mt-1.5 text-xs text-red-600">
+                  @if (credentialsForm.controls.email.hasError('required')) {
+                    Email is required.
+                  } @else {
+                    Enter a valid email address.
+                  }
+                </p>
+              }
+            </div>
+
+            <div>
+              <label for="password" class="admin-label">Password</label>
+              <input
+                id="password"
+                type="password"
+                formControlName="password"
+                autocomplete="current-password"
+                placeholder="••••••••"
+                class="admin-input"
+                [ngClass]="fieldInvalid('credentials', 'password') ? 'admin-input-invalid' : ''"
+              />
+              @if (fieldInvalid('credentials', 'password')) {
+                <p class="mt-1.5 text-xs text-red-600">Password is required.</p>
+              }
+            </div>
+
+            <button type="submit" class="btn-primary w-full py-3" [disabled]="loading()">
+              @if (loading()) {
+                <span class="h-4 w-4 animate-spin rounded-full border-2 border-[#0d141c]/30 border-t-[#0d141c]"></span>
+                Checking credentials…
+              } @else {
+                Continue
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              }
+            </button>
+          </form>
+        </div>
+      } @else {
+        <div class="admin-card p-7 sm:p-8">
+          <div class="flex items-center gap-3">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#fb8e3a]/15 text-[#fb8e3a]">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 018 0v4" />
+              </svg>
+            </span>
+            <div>
+              <h2 class="text-2xl font-bold text-[#0d141c]">Two-factor code</h2>
+              <p class="text-sm text-[#49709c]">
+                Enter the 6-digit code for <span class="font-semibold text-[#0d141c]">{{ email() }}</span>
+              </p>
+            </div>
+          </div>
+
+          @if (error()) {
+            <div class="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+              <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 8v4M12 16h.01" />
+              </svg>
+              <span>{{ error() }}</span>
+            </div>
+          }
+
+          <form class="mt-6 space-y-5" [formGroup]="totpForm" (ngSubmit)="submitTotp()" novalidate>
+            <div>
+              <label for="code" class="admin-label">Authentication code</label>
+              <input
+                id="code"
+                type="text"
+                inputmode="numeric"
+                formControlName="code"
+                autocomplete="one-time-code"
+                maxlength="6"
+                placeholder="000000"
+                class="admin-input text-center font-mono !text-2xl !tracking-[0.5em]"
+                [ngClass]="fieldInvalid('totp', 'code') ? 'admin-input-invalid' : ''"
+              />
+              @if (fieldInvalid('totp', 'code')) {
+                <p class="mt-1.5 text-xs text-red-600">Enter the 6-digit code from your authenticator app.</p>
+              }
+            </div>
+
+            <button type="submit" class="btn-primary w-full py-3" [disabled]="loading()">
+              @if (loading()) {
+                <span class="h-4 w-4 animate-spin rounded-full border-2 border-[#0d141c]/30 border-t-[#0d141c]"></span>
+                Verifying…
+              } @else {
+                Verify &amp; sign in
+              }
+            </button>
+          </form>
+
+          <button type="button" class="mt-4 w-full cursor-pointer text-center text-sm font-medium text-[#49709c] transition-colors hover:text-[#0d141c]" (click)="backToCredentials()">
+            ← Use a different account
+          </button>
+        </div>
+      }
+
+      <p class="mt-6 text-center text-xs text-[#49709c]">
+        Access is by invitation only. Received an invite?
+        <a routerLink="/accept-invite" class="font-semibold text-[#b45309] hover:underline">Create your account</a>
+      </p>
+    </div>
+  </section>
+</div>

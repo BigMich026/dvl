@@ -1,0 +1,642 @@
+<div class="space-y-6">
+  <!-- Header -->
+  <div>
+    <a routerLink="/deliveries" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#49709c] transition-colors hover:text-[#0d141c]">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5M11 6l-6 6 6 6" />
+      </svg>
+      Back to deliveries
+    </a>
+  </div>
+
+  @if (loading()) {
+    <div class="space-y-6">
+      <div class="admin-card animate-pulse p-6">
+        <div class="h-4 w-24 rounded bg-slate-200"></div>
+        <div class="mt-4 h-8 w-48 rounded bg-slate-200"></div>
+        <div class="mt-3 h-4 w-64 rounded bg-slate-100"></div>
+      </div>
+      <div class="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div class="admin-card h-72 animate-pulse"></div>
+        <div class="admin-card h-72 animate-pulse"></div>
+      </div>
+    </div>
+  } @else if (notFound()) {
+    <div class="admin-card flex flex-col items-center gap-3 px-6 py-16 text-center">
+      <span class="grid h-14 w-14 place-items-center rounded-full bg-slate-100 text-[#49709c]">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M21 21l-4.35-4.35M8 11h6" />
+        </svg>
+      </span>
+      <h1 class="text-xl font-bold text-[#0d141c]">Delivery not found</h1>
+      <p class="max-w-sm text-sm text-[#49709c]">This delivery may have been deleted or the link is incorrect.</p>
+      <a routerLink="/deliveries" class="btn-primary mt-2">Back to deliveries</a>
+    </div>
+  } @else if (error()) {
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+      <span>{{ error() }}</span>
+      <button type="button" class="cursor-pointer font-semibold underline" (click)="load()">Try again</button>
+    </div>
+  } @else if (delivery(); as d) {
+    <!-- Summary card -->
+    <section class="admin-card p-6">
+      <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-[#49709c]">Tracking number</p>
+          <div class="mt-1.5 flex flex-wrap items-center gap-3">
+            <h1 class="font-mono text-2xl font-bold tracking-wider text-[#0d141c] md:text-3xl">{{ d.trackingNumber }}</h1>
+            <button type="button" class="btn-outline !px-3 !py-1.5 !text-xs" (click)="copyTracking()">
+              @if (copied()) {
+                <span class="text-emerald-600">Copied!</span>
+              } @else {
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="12" height="12" rx="2" />
+                  <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+                </svg>
+                Copy
+              }
+            </button>
+          </div>
+          <p class="mt-2 text-sm text-[#49709c]">
+            Created {{ d.createdAt | date: 'MMM d, y, h:mm a' }} · Last updated {{ d.updatedAt | date: 'MMM d, y, h:mm a' }}
+          </p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 self-start rounded-full border px-3 py-1 text-sm font-semibold" [ngClass]="badgeClass(d.status)">
+          <span class="h-2 w-2 rounded-full" [ngClass]="dotClass(d.status)"></span>
+          {{ statusLabel(d.status) }}
+        </span>
+      </div>
+    </section>
+
+    <div class="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <!-- Left column -->
+      <div class="space-y-6">
+        <!-- Shipment details -->
+        <section class="admin-card p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[#eef2f7] pb-4">
+            <div class="flex items-center gap-3">
+              <span class="grid h-9 w-9 place-items-center rounded-lg bg-[#fb8e3a]/15 text-[#fb8e3a]">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3.3 7.3L12 12l8.7-4.7M12 22V12" />
+                </svg>
+              </span>
+              <div>
+                <h2 class="text-base font-bold text-[#0d141c]">Shipment details</h2>
+                <p class="text-xs text-[#49709c]">Sender, receiver and package information</p>
+              </div>
+            </div>
+            @if (!editingDetails()) {
+              <button type="button" class="btn-outline !px-3 !py-1.5 !text-xs" (click)="startEditDetails()">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
+                </svg>
+                Edit details
+              </button>
+            }
+          </div>
+
+          @if (detailsSuccess()) {
+            <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700" role="status">
+              {{ detailsSuccess() }}
+            </div>
+          }
+
+          @if (editingDetails()) {
+            <form class="mt-5 space-y-5" [formGroup]="detailsForm" (ngSubmit)="saveDetails()" novalidate>
+              @if (detailsError()) {
+                <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+                  {{ detailsError() }}
+                </div>
+              }
+
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-[#49709c]">Sender</p>
+                <div class="mt-3 grid gap-4 md:grid-cols-2">
+                  <div>
+                    <label for="ed-senderName" class="admin-label">Sender name *</label>
+                    <input id="ed-senderName" type="text" formControlName="senderName" class="admin-input" [ngClass]="detailsInvalid('senderName') ? 'admin-input-invalid' : ''" />
+                    @if (detailsInvalid('senderName')) {
+                      <p class="mt-1.5 text-xs text-red-600">Sender name is required (min 2 characters).</p>
+                    }
+                  </div>
+                  <div>
+                    <label for="ed-senderPhone" class="admin-label">Sender phone (optional)</label>
+                    <input id="ed-senderPhone" type="tel" formControlName="senderPhone" class="admin-input" />
+                  </div>
+                  <div class="md:col-span-2">
+                    <label for="ed-senderEmail" class="admin-label">Sender email (optional)</label>
+                    <input id="ed-senderEmail" type="email" formControlName="senderEmail" class="admin-input" [ngClass]="detailsInvalid('senderEmail') ? 'admin-input-invalid' : ''" />
+                    @if (detailsInvalid('senderEmail')) {
+                      <p class="mt-1.5 text-xs text-red-600">Enter a valid email address.</p>
+                    }
+                  </div>
+                  <div class="md:col-span-2">
+                    <label for="ed-pickupAddress" class="admin-label">Pickup address *</label>
+                    <textarea id="ed-pickupAddress" rows="2" formControlName="pickupAddress" class="admin-input resize-y" [ngClass]="detailsInvalid('pickupAddress') ? 'admin-input-invalid' : ''"></textarea>
+                    @if (detailsInvalid('pickupAddress')) {
+                      <p class="mt-1.5 text-xs text-red-600">Pickup address is required.</p>
+                    }
+                  </div>
+                  <div class="md:col-span-2">
+                    <label for="ed-pickupNote" class="admin-label">Pickup landmark / note (optional)</label>
+                    <input id="ed-pickupNote" type="text" formControlName="pickupNote" class="admin-input" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-t border-[#eef2f7] pt-4">
+                <p class="text-xs font-semibold uppercase tracking-wide text-[#49709c]">Receiver</p>
+                <div class="mt-3 grid gap-4 md:grid-cols-2">
+                  <div>
+                    <label for="ed-receiverName" class="admin-label">Receiver name *</label>
+                    <input id="ed-receiverName" type="text" formControlName="receiverName" class="admin-input" [ngClass]="detailsInvalid('receiverName') ? 'admin-input-invalid' : ''" />
+                    @if (detailsInvalid('receiverName')) {
+                      <p class="mt-1.5 text-xs text-red-600">Receiver name is required (min 2 characters).</p>
+                    }
+                  </div>
+                  <div>
+                    <label for="ed-receiverPhone" class="admin-label">Receiver phone (optional)</label>
+                    <input id="ed-receiverPhone" type="tel" formControlName="receiverPhone" class="admin-input" />
+                  </div>
+                  <div class="md:col-span-2">
+                    <label for="ed-receiverEmail" class="admin-label">Receiver email (optional)</label>
+                    <input id="ed-receiverEmail" type="email" formControlName="receiverEmail" class="admin-input" [ngClass]="detailsInvalid('receiverEmail') ? 'admin-input-invalid' : ''" />
+                    @if (detailsInvalid('receiverEmail')) {
+                      <p class="mt-1.5 text-xs text-red-600">Enter a valid email address.</p>
+                    }
+                  </div>
+                  <div class="md:col-span-2">
+                    <label for="ed-deliveryAddress" class="admin-label">Delivery address *</label>
+                    <textarea id="ed-deliveryAddress" rows="2" formControlName="deliveryAddress" class="admin-input resize-y" [ngClass]="detailsInvalid('deliveryAddress') ? 'admin-input-invalid' : ''"></textarea>
+                    @if (detailsInvalid('deliveryAddress')) {
+                      <p class="mt-1.5 text-xs text-red-600">Delivery address is required.</p>
+                    }
+                  </div>
+                  <div class="md:col-span-2">
+                    <label for="ed-deliveryNote" class="admin-label">Delivery landmark / note (optional)</label>
+                    <input id="ed-deliveryNote" type="text" formControlName="deliveryNote" class="admin-input" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-t border-[#eef2f7] pt-4">
+                <p class="text-xs font-semibold uppercase tracking-wide text-[#49709c]">Package</p>
+                <div class="mt-3 grid gap-4 md:grid-cols-2">
+                  <div class="md:col-span-2">
+                    <label for="ed-packageDescription" class="admin-label">Package description *</label>
+                    <input id="ed-packageDescription" type="text" formControlName="packageDescription" class="admin-input" [ngClass]="detailsInvalid('packageDescription') ? 'admin-input-invalid' : ''" />
+                    @if (detailsInvalid('packageDescription')) {
+                      <p class="mt-1.5 text-xs text-red-600">Package description is required.</p>
+                    }
+                  </div>
+                  <div>
+                    <label for="ed-packageType" class="admin-label">Package type (optional)</label>
+                    <select id="ed-packageType" formControlName="packageType" class="admin-input">
+                      <option value="">Not specified</option>
+                      @for (type of packageTypes; track type) {
+                        <option [value]="type">{{ packageTypeLabels[type] }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div>
+                    <label for="ed-quantity" class="admin-label">Quantity</label>
+                    <input id="ed-quantity" type="number" min="1" step="1" formControlName="quantity" class="admin-input" />
+                  </div>
+                  <div>
+                    <label for="ed-weightKg" class="admin-label">Weight in kg (optional)</label>
+                    <input id="ed-weightKg" type="number" min="0" step="0.1" formControlName="weightKg" class="admin-input" />
+                  </div>
+                  <div>
+                    <label for="ed-declaredValue" class="admin-label">Declared value in ₦ (optional, internal)</label>
+                    <input id="ed-declaredValue" type="number" min="0" step="100" formControlName="declaredValue" class="admin-input" />
+                  </div>
+                  <div>
+                    <label for="ed-serviceType" class="admin-label">Service type (optional)</label>
+                    <select id="ed-serviceType" formControlName="serviceType" class="admin-input">
+                      <option value="">Not specified</option>
+                      @for (type of serviceTypes; track type) {
+                        <option [value]="type">{{ serviceTypeLabels[type] }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div>
+                    <label for="ed-referenceNumber" class="admin-label">Reference number (optional)</label>
+                    <input id="ed-referenceNumber" type="text" formControlName="referenceNumber" class="admin-input" />
+                  </div>
+                  <div class="md:col-span-2">
+                    <label for="ed-packageNote" class="admin-label">Package handling note (optional, internal)</label>
+                    <textarea id="ed-packageNote" rows="2" formControlName="packageNote" class="admin-input resize-y"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col-reverse gap-3 border-t border-[#eef2f7] pt-4 sm:flex-row sm:justify-end">
+                <button type="button" class="btn-outline" (click)="cancelEditDetails()" [disabled]="savingDetails()">Cancel</button>
+                <button type="submit" class="btn-primary" [disabled]="savingDetails()">
+                  @if (savingDetails()) {
+                    <span class="h-4 w-4 animate-spin rounded-full border-2 border-[#0d141c]/30 border-t-[#0d141c]"></span>
+                    Saving…
+                  } @else {
+                    Save details
+                  }
+                </button>
+              </div>
+            </form>
+          } @else {
+            <div class="mt-5 grid gap-4 md:grid-cols-2">
+              <!-- Sender -->
+              <div class="rounded-xl border border-[#e7edf4] bg-slate-50/60 p-4">
+                <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#49709c]">
+                  <span class="h-2 w-2 rounded-full bg-[#49709c]"></span>
+                  Sender
+                </div>
+                <p class="mt-2 text-sm font-bold text-[#0d141c]">{{ d.order.senderName }}</p>
+                <dl class="mt-3 space-y-2 text-sm">
+                  <div class="flex gap-3">
+                    <dt class="w-20 shrink-0 text-xs font-semibold uppercase tracking-wide text-[#49709c] pt-0.5">Phone</dt>
+                    <dd class="text-[#0d141c]">{{ d.order.senderPhone || 'Not provided' }}</dd>
+                  </div>
+                  @if (d.order.senderEmail) {
+                    <div class="flex gap-3">
+                      <dt class="w-20 shrink-0 text-xs font-semibold uppercase tracking-wide text-[#49709c] pt-0.5">Email</dt>
+                      <dd class="break-all text-[#0d141c]">{{ d.order.senderEmail }}</dd>
+                    </div>
+                  }
+                  <div class="flex gap-3">
+                    <dt class="w-20 shrink-0 text-xs font-semibold uppercase tracking-wide text-[#49709c] pt-0.5">Pickup</dt>
+                    <dd class="text-[#0d141c]">{{ d.order.pickupAddress }}</dd>
+                  </div>
+                  @if (d.order.pickupNote) {
+                    <div class="flex gap-3">
+                      <dt class="w-20 shrink-0 text-xs font-semibold uppercase tracking-wide text-[#49709c] pt-0.5">Landmark</dt>
+                      <dd class="text-[#49709c]">{{ d.order.pickupNote }}</dd>
+                    </div>
+                  }
+                </dl>
+              </div>
+
+              <!-- Receiver -->
+              <div class="rounded-xl border border-[#fb8e3a]/30 bg-[#fb8e3a]/5 p-4">
+                <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#b45309]">
+                  <span class="h-2 w-2 rounded-full bg-[#fb8e3a]"></span>
+                  Receiver
+                </div>
+                <p class="mt-2 text-sm font-bold text-[#0d141c]">{{ d.order.receiverName }}</p>
+                <dl class="mt-3 space-y-2 text-sm">
+                  <div class="flex gap-3">
+                    <dt class="w-20 shrink-0 text-xs font-semibold uppercase tracking-wide text-[#49709c] pt-0.5">Phone</dt>
+                    <dd class="text-[#0d141c]">{{ d.order.receiverPhone || 'Not provided' }}</dd>
+                  </div>
+                  @if (d.order.receiverEmail) {
+                    <div class="flex gap-3">
+                      <dt class="w-20 shrink-0 text-xs font-semibold uppercase tracking-wide text-[#49709c] pt-0.5">Email</dt>
+                      <dd class="break-all text-[#0d141c]">{{ d.order.receiverEmail }}</dd>
+                    </div>
+                  }
+                  <div class="flex gap-3">
+                    <dt class="w-20 shrink-0 text-xs font-semibold uppercase tracking-wide text-[#49709c] pt-0.5">Deliver</dt>
+                    <dd class="text-[#0d141c]">{{ d.order.deliveryAddress }}</dd>
+                  </div>
+                  @if (d.order.deliveryNote) {
+                    <div class="flex gap-3">
+                      <dt class="w-20 shrink-0 text-xs font-semibold uppercase tracking-wide text-[#49709c] pt-0.5">Landmark</dt>
+                      <dd class="text-[#49709c]">{{ d.order.deliveryNote }}</dd>
+                    </div>
+                  }
+                </dl>
+              </div>
+            </div>
+
+            <!-- Package -->
+            <div class="mt-4 rounded-xl border border-[#e7edf4] p-4">
+              <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#49709c]">
+                <span class="h-2 w-2 rounded-full bg-[#fb8e3a]"></span>
+                Package
+              </div>
+              <p class="mt-2 text-sm font-bold text-[#0d141c]">{{ d.order.packageDescription }}</p>
+              <dl class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <dt class="text-xs font-semibold uppercase tracking-wide text-[#49709c]">Package type</dt>
+                  <dd class="mt-1 text-sm font-medium text-[#0d141c]">{{ packageTypeLabel(d.order.packageType) }}</dd>
+                </div>
+                <div>
+                  <dt class="text-xs font-semibold uppercase tracking-wide text-[#49709c]">Quantity</dt>
+                  <dd class="mt-1 text-sm font-medium text-[#0d141c]">{{ d.order.quantity }}</dd>
+                </div>
+                <div>
+                  <dt class="text-xs font-semibold uppercase tracking-wide text-[#49709c]">Weight</dt>
+                  <dd class="mt-1 text-sm font-medium text-[#0d141c]">{{ d.order.weightKg !== null ? (d.order.weightKg | number: '1.0-2') + ' kg' : '—' }}</dd>
+                </div>
+                <div>
+                  <dt class="text-xs font-semibold uppercase tracking-wide text-[#49709c]">Declared value</dt>
+                  <dd class="mt-1 text-sm font-medium text-[#0d141c]">{{ d.order.declaredValue !== null ? '₦' + (d.order.declaredValue | number: '1.0-2') : '—' }}</dd>
+                </div>
+                <div>
+                  <dt class="text-xs font-semibold uppercase tracking-wide text-[#49709c]">Service type</dt>
+                  <dd class="mt-1 text-sm font-medium text-[#0d141c]">{{ serviceTypeLabel(d.order.serviceType) }}</dd>
+                </div>
+                <div>
+                  <dt class="text-xs font-semibold uppercase tracking-wide text-[#49709c]">Reference number</dt>
+                  <dd class="mt-1 text-sm font-medium text-[#0d141c]">{{ d.order.referenceNumber || '—' }}</dd>
+                </div>
+                <div>
+                  <dt class="text-xs font-semibold uppercase tracking-wide text-[#49709c]">Current location</dt>
+                  <dd class="mt-1 text-sm font-medium text-[#0d141c]">{{ d.currentLocation || '—' }}</dd>
+                </div>
+                <div>
+                  <dt class="text-xs font-semibold uppercase tracking-wide text-[#49709c]">Estimated arrival</dt>
+                  <dd class="mt-1 text-sm font-medium text-[#0d141c]">{{ d.eta ? (d.eta | date: 'MMM d, y, h:mm a') : 'Not set' }}</dd>
+                </div>
+              </dl>
+              @if (d.order.packageNote) {
+                <p class="mt-3 border-t border-[#eef2f7] pt-3 text-sm text-[#49709c]">
+                  <span class="text-xs font-semibold uppercase tracking-wide">Handling note:</span> {{ d.order.packageNote }}
+                </p>
+              }
+              <p class="mt-3 border-t border-[#eef2f7] pt-3 text-xs text-[#49709c]">
+                Order placed {{ d.order.createdAt | date: 'MMM d, y, h:mm a' }}
+              </p>
+            </div>
+          }
+        </section>
+
+        <!-- Timeline -->
+        <section class="admin-card p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[#eef2f7] pb-4">
+            <div>
+              <h2 class="text-base font-bold text-[#0d141c]">Tracking timeline</h2>
+              <p class="text-xs text-[#49709c]">Every status update recorded for this shipment. The latest event drives the current status.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-[#49709c]">
+                {{ d.events.length }} {{ d.events.length === 1 ? 'event' : 'events' }}
+              </span>
+              @if (!addingEvent()) {
+                <button type="button" class="btn-outline !px-3 !py-1.5 !text-xs" (click)="startAddEvent()">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  Add event
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (eventError()) {
+            <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+              {{ eventError() }}
+            </div>
+          }
+          @if (eventSuccess()) {
+            <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700" role="status">
+              {{ eventSuccess() }}
+            </div>
+          }
+
+          @if (addingEvent()) {
+            <form class="mt-5 space-y-4 rounded-xl border border-[#fb8e3a]/40 bg-[#fb8e3a]/5 p-4" [formGroup]="newEventForm" (ngSubmit)="saveNewEvent()" novalidate>
+              <div class="flex items-center justify-between">
+                <p class="text-sm font-semibold text-[#0d141c]">Add timeline event</p>
+                <button type="button" class="cursor-pointer text-xs font-semibold text-[#49709c] hover:text-[#0d141c]" (click)="cancelAddEvent()" [disabled]="savingEvent()">Cancel</button>
+              </div>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="new-event-status" class="admin-label">Status</label>
+                  <select id="new-event-status" formControlName="status" class="admin-input">
+                    @for (status of statuses; track status) {
+                      <option [value]="status">{{ statusLabel(status) }}</option>
+                    }
+                  </select>
+                </div>
+                <div>
+                  <label for="new-event-location" class="admin-label">Location (optional)</label>
+                  <input id="new-event-location" type="text" formControlName="location" placeholder="Defaults to current location" class="admin-input" />
+                </div>
+              </div>
+              <div>
+                <label for="new-event-note" class="admin-label">Note (optional)</label>
+                <textarea id="new-event-note" rows="2" formControlName="note" placeholder="e.g. Package arrived at sorting hub" class="admin-input resize-y"></textarea>
+              </div>
+              <div class="flex justify-end">
+                <button type="submit" class="btn-primary !px-4 !py-2 !text-sm" [disabled]="savingEvent()">
+                  {{ savingEvent() ? 'Adding…' : 'Add event' }}
+                </button>
+              </div>
+            </form>
+          }
+
+          @if (eventsDesc().length === 0) {
+            <p class="py-8 text-center text-sm text-[#49709c]">No tracking events recorded yet.</p>
+          } @else {
+            <ol class="mt-5 space-y-0">
+              @for (event of eventsDesc(); track event.id; let first = $first) {
+                <li class="relative flex gap-4 pb-6 last:pb-0">
+                  @if (!$last) {
+                    <span class="absolute left-[7px] top-4 h-full w-px bg-[#e7edf4]" aria-hidden="true"></span>
+                  }
+                  <span
+                    class="relative mt-1.5 h-[15px] w-[15px] shrink-0 rounded-full border-2 border-white ring-2"
+                    [ngClass]="first ? dotClass(event.status) + ' ring-current' : dotClass(event.status) + ' ring-transparent'"
+                  ></span>
+                  <div class="min-w-0 flex-1 rounded-xl border border-[#eef2f7] p-4" [ngClass]="first ? 'bg-slate-50/70' : ''">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold" [ngClass]="badgeClass(event.status)">
+                        {{ statusLabel(event.status) }}
+                      </span>
+                      <div class="flex items-center gap-3">
+                        <span class="text-xs text-[#49709c]">{{ event.createdAt | date: 'MMM d, y, h:mm a' }}</span>
+                        @if (editingEventId() !== event.id && deletingEventId() !== event.id) {
+                          <button type="button" class="cursor-pointer text-xs font-semibold text-[#49709c] underline-offset-2 hover:text-[#0d141c] hover:underline" (click)="startEditEvent(event)">Edit</button>
+                          @if (d.events.length > 1) {
+                            <button type="button" class="cursor-pointer text-xs font-semibold text-red-600 underline-offset-2 hover:text-red-700 hover:underline" (click)="requestDeleteEvent(event.id)">Delete</button>
+                          }
+                        }
+                      </div>
+                    </div>
+
+                    @if (editingEventId() === event.id) {
+                      <form class="mt-3 space-y-3 border-t border-[#eef2f7] pt-3" [formGroup]="eventForm" (ngSubmit)="saveEvent(event.id)" novalidate>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                          <div>
+                            <label class="admin-label" [attr.for]="'ev-status-' + event.id">Status</label>
+                            <select [id]="'ev-status-' + event.id" formControlName="status" class="admin-input">
+                              @for (status of statuses; track status) {
+                                <option [value]="status">{{ statusLabel(status) }}</option>
+                              }
+                            </select>
+                          </div>
+                          <div>
+                            <label class="admin-label" [attr.for]="'ev-location-' + event.id">Location</label>
+                            <input [id]="'ev-location-' + event.id" type="text" formControlName="location" placeholder="e.g. Ibadan, Oyo" class="admin-input" />
+                          </div>
+                        </div>
+                        <div>
+                          <label class="admin-label" [attr.for]="'ev-note-' + event.id">Note</label>
+                          <textarea [id]="'ev-note-' + event.id" rows="2" formControlName="note" placeholder="What happened at this step" class="admin-input resize-y"></textarea>
+                        </div>
+                        <div class="flex justify-end gap-2">
+                          <button type="button" class="btn-outline !px-3 !py-1.5 !text-xs" (click)="cancelEditEvent()" [disabled]="savingEvent()">Cancel</button>
+                          <button type="submit" class="btn-primary !px-3 !py-1.5 !text-xs" [disabled]="savingEvent()">
+                            {{ savingEvent() ? 'Saving…' : 'Save event' }}
+                          </button>
+                        </div>
+                      </form>
+                    } @else if (deletingEventId() === event.id) {
+                      <div class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3">
+                        <p class="text-xs font-semibold text-red-800">
+                          Delete this timeline event? If it is the latest event, the delivery status rolls back to the previous one.
+                        </p>
+                        <div class="mt-2 flex gap-2">
+                          <button type="button" class="btn-danger !px-3 !py-1.5 !text-xs" (click)="confirmDeleteEvent(event.id)" [disabled]="savingEvent()">
+                            {{ savingEvent() ? 'Deleting…' : 'Yes, delete' }}
+                          </button>
+                          <button type="button" class="btn-outline !px-3 !py-1.5 !text-xs" (click)="cancelDeleteEvent()" [disabled]="savingEvent()">Cancel</button>
+                        </div>
+                      </div>
+                    } @else {
+                      @if (event.location) {
+                        <p class="mt-2 flex items-center gap-1.5 text-sm text-[#0d141c]">
+                          <svg class="h-3.5 w-3.5 shrink-0 text-[#49709c]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0zM12 13a3 3 0 100-6 3 3 0 000 6z" />
+                          </svg>
+                          {{ event.location }}
+                        </p>
+                      }
+                      @if (event.note) {
+                        <p class="mt-1.5 text-sm text-[#49709c]">{{ event.note }}</p>
+                      }
+                      <p class="mt-2 text-xs text-[#49709c]">
+                        Updated by <span class="font-medium text-[#0d141c]">{{ event.createdBy?.email ?? 'System' }}</span>
+                      </p>
+                    }
+                  </div>
+                </li>
+              }
+            </ol>
+          }
+        </section>
+      </div>
+
+      <!-- Right column -->
+      <div class="space-y-6">
+        <!-- Update form -->
+        <section class="admin-card p-6">
+          <h2 class="text-base font-bold text-[#0d141c]">Update delivery</h2>
+          <p class="mt-0.5 text-xs text-[#49709c]">Changing the status adds a new timeline event visible to the customer.</p>
+
+          @if (updateError()) {
+            <div class="mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+              <span>{{ updateError() }}</span>
+            </div>
+          }
+          @if (updateSuccess()) {
+            <div class="mt-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700" role="status">
+              <span>{{ updateSuccess() }}</span>
+            </div>
+          }
+
+          <form class="mt-5 space-y-4" [formGroup]="form" (ngSubmit)="submitUpdate()" novalidate>
+            <div>
+              <label for="status" class="admin-label">Status</label>
+              <select id="status" formControlName="status" class="admin-input">
+                @for (status of statuses; track status) {
+                  <option [value]="status">{{ statusLabel(status) }}</option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <label for="currentLocation" class="admin-label">Current location</label>
+              <input
+                id="currentLocation"
+                type="text"
+                formControlName="currentLocation"
+                placeholder="e.g. Ibadan, Oyo"
+                class="admin-input"
+              />
+              <p class="mt-1 text-xs text-[#49709c]">Shown on the customer tracking page.</p>
+            </div>
+
+            <div>
+              <label for="eta" class="admin-label">Estimated arrival</label>
+              <input id="eta" type="datetime-local" formControlName="eta" class="admin-input" />
+              <p class="mt-1 text-xs text-[#49709c]">Clear the field to remove the ETA.</p>
+            </div>
+
+            <div class="border-t border-[#eef2f7] pt-4">
+              <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-[#49709c]">Timeline event (optional)</p>
+
+              <div class="space-y-4">
+                <div>
+                  <label for="location" class="admin-label">Event location</label>
+                  <input
+                    id="location"
+                    type="text"
+                    formControlName="location"
+                    placeholder="Defaults to current location"
+                    class="admin-input"
+                  />
+                </div>
+                <div>
+                  <label for="note" class="admin-label">Note</label>
+                  <textarea
+                    id="note"
+                    rows="2"
+                    formControlName="note"
+                    placeholder="e.g. Package arrived at sorting hub"
+                    class="admin-input resize-y"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary w-full" [disabled]="updating()">
+              @if (updating()) {
+                <span class="h-4 w-4 animate-spin rounded-full border-2 border-[#0d141c]/30 border-t-[#0d141c]"></span>
+                Saving…
+              } @else {
+                Save changes
+              }
+            </button>
+          </form>
+        </section>
+
+        <!-- Danger zone -->
+        <section class="rounded-2xl border border-red-200 bg-white p-6 shadow-[0_1px_2px_rgba(13,20,28,0.04)]">
+          <h2 class="text-base font-bold text-[#0d141c]">Danger zone</h2>
+          <p class="mt-0.5 text-xs text-[#49709c]">
+            Deleting removes the delivery, its tracking events and order details permanently.
+          </p>
+
+          @if (deleteError()) {
+            <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+              {{ deleteError() }}
+            </div>
+          }
+
+          @if (!confirmDelete()) {
+            <button type="button" class="btn-outline-danger mt-4 w-full" (click)="confirmDelete.set(true)">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M10 11v6M14 11v6" />
+              </svg>
+              Delete delivery
+            </button>
+          } @else {
+            <div class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
+              <p class="text-sm font-semibold text-red-800">Are you sure? This cannot be undone.</p>
+              <div class="mt-3 flex gap-2">
+                <button type="button" class="btn-danger flex-1" (click)="deleteDelivery()" [disabled]="deleting()">
+                  {{ deleting() ? 'Deleting…' : 'Yes, delete' }}
+                </button>
+                <button type="button" class="btn-outline flex-1" (click)="confirmDelete.set(false)" [disabled]="deleting()">
+                  Cancel
+                </button>
+              </div>
+            </div>
+          }
+        </section>
+      </div>
+    </div>
+  }
+</div>

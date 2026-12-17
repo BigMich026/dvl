@@ -1,0 +1,36 @@
+<main class="md:pt-32 pt-24 flex flex-col items-center gap-16 bg-slate-50 min-h-[100vh]">
+  <section class="about-us md:min-h-[480px] min-h-[350px] md:w-[60%] w-[95%] flex flex-col items-center justify-center max-w-[960px] rounded-lg">
+    <div class="w-full flex flex-col gap-2 text-center px-3">
+      <h1 class="text-white text-5xl font-bold">About <span class="text-[#FB8E3A] font-black">us</span></h1>
+      <h2 class="text-white max-w-[40rem] mx-auto">
+        <span class="text-[#FB8E3A] md:text-xl font-semibold">Founded in 2011,</span> we have grown
+        to become a leader in diversity and efficiency. We have three pillars that summarize who we
+        are, and what we value the most. Learn more about what makes
+        <span class="text-[#FB8E3A] font-semibold"> DVL Express</span> different below!
+      </h2>
+    </div>
+  </section>
+
+  <section class="w-full flex items-center flex-col gap-10 pb-24">
+    <div class="md:w-[60%] w-[80%] max-w-[960px] flex flex-col gap-4">
+      <div class="flex gap-6 mt-6">
+        <div class="flex flex-col gap-8">
+          @for (milestone of milestones; track milestone.year) {
+            <div class="flex gap-2">
+              <div class="flex flex-col items-center gap-1">
+                <div class="w-6 h-6 rounded-full bg-[#FB8E3A] shrink-0"></div>
+                @if (!$last) {
+                  <div class="h-[80px] w-[5px] bg-gray-300"></div>
+                }
+              </div>
+              <div class="-mt-[5px]">
+                <p class="text-[#FB8E3A] font-semibold text-3xl">{{ milestone.year }}</p>
+                <span class="block font-medium my-1 md:text-base text-sm">{{ milestone.text }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

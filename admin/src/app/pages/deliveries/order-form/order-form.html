@@ -1,0 +1,400 @@
+<div class="space-y-6">
+  <!-- Header -->
+  <div>
+    <a routerLink="/deliveries" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#49709c] transition-colors hover:text-[#0d141c]">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5M11 6l-6 6 6 6" />
+      </svg>
+      Back to deliveries
+    </a>
+    <p class="mt-3 text-xs font-semibold uppercase tracking-widest text-[#49709c]">Operations</p>
+    <h1 class="mt-1 text-2xl font-bold text-[#0d141c] md:text-3xl">Create delivery order</h1>
+    <p class="mt-1 text-sm text-[#49709c]">Capture sender, receiver and package details so customers can track the shipment. A tracking number is generated automatically.</p>
+  </div>
+
+  @if (created(); as result) {
+    <div class="admin-card p-7 sm:p-9">
+      <div class="flex flex-col items-center text-center">
+        <span class="grid h-14 w-14 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+          <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" />
+          </svg>
+        </span>
+        <h2 class="mt-4 text-2xl font-bold text-[#0d141c]">Order created</h2>
+        <p class="mt-1 text-sm text-[#49709c]">
+          Delivery for <span class="font-semibold text-[#0d141c]">{{ result.receiverName }}</span> is now in the system.
+        </p>
+
+        <div class="mt-6 w-full max-w-md rounded-2xl border border-dashed border-[#fb8e3a] bg-[#fb8e3a]/5 p-5">
+          <p class="text-xs font-semibold uppercase tracking-widest text-[#49709c]">Tracking number</p>
+          <div class="mt-2 flex items-center justify-center gap-3">
+            <code class="font-mono text-2xl font-bold tracking-wider text-[#0d141c] sm:text-3xl">{{ result.trackingNumber }}</code>
+            <button type="button" class="btn-outline !px-3 !py-2" (click)="copyTracking(result.trackingNumber)" [attr.aria-label]="'Copy tracking number'">
+              @if (copied()) {
+                <span class="text-xs font-semibold text-emerald-600">Copied!</span>
+              } @else {
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="12" height="12" rx="2" />
+                  <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+                </svg>
+              }
+            </button>
+          </div>
+          <p class="mt-2 text-xs text-[#49709c]">Share this number with the customer so they can track the shipment.</p>
+        </div>
+
+        <div class="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row">
+          <a [routerLink]="['/deliveries', result.id]" class="btn-primary flex-1">Open delivery</a>
+          <button type="button" class="btn-outline flex-1" (click)="createAnother()">Create another</button>
+        </div>
+      </div>
+    </div>
+  } @else {
+    @if (error()) {
+      <div class="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+        <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8v4M12 16h.01" />
+        </svg>
+        <span>{{ error() }}</span>
+      </div>
+    }
+
+    <form class="space-y-6" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="grid gap-6 xl:grid-cols-2">
+        <!-- Sender -->
+        <section class="admin-card p-6">
+          <div class="flex items-center gap-3 border-b border-[#eef2f7] pb-4">
+            <span class="grid h-9 w-9 place-items-center rounded-lg bg-[#fb8e3a]/15 text-[#fb8e3a]">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5" />
+              </svg>
+            </span>
+            <div>
+              <h2 class="text-base font-bold text-[#0d141c]">Sender details</h2>
+              <p class="text-xs text-[#49709c]">Who is handing over the package and where to pick it up</p>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 md:grid-cols-2">
+            <div>
+              <label for="senderName" class="admin-label">Sender name *</label>
+              <input
+                id="senderName"
+                type="text"
+                formControlName="senderName"
+                placeholder="e.g. Ada Lovelace"
+                class="admin-input"
+                [ngClass]="invalid('senderName') ? 'admin-input-invalid' : ''"
+              />
+              @if (invalid('senderName')) {
+                <p class="mt-1.5 text-xs text-red-600">
+                  @if (form.controls.senderName.hasError('required')) {
+                    Sender name is required.
+                  } @else {
+                    Name must be at least 2 characters.
+                  }
+                </p>
+              }
+            </div>
+
+            <div>
+              <label for="senderPhone" class="admin-label">Sender phone (optional)</label>
+              <input
+                id="senderPhone"
+                type="tel"
+                formControlName="senderPhone"
+                placeholder="e.g. +234 801 234 5678"
+                class="admin-input"
+              />
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="senderEmail" class="admin-label">Sender email (optional)</label>
+              <input
+                id="senderEmail"
+                type="email"
+                formControlName="senderEmail"
+                placeholder="e.g. ada@example.com"
+                class="admin-input"
+                [ngClass]="invalid('senderEmail') ? 'admin-input-invalid' : ''"
+              />
+              @if (invalid('senderEmail')) {
+                <p class="mt-1.5 text-xs text-red-600">Enter a valid email address.</p>
+              }
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="pickupAddress" class="admin-label">Pickup address *</label>
+              <textarea
+                id="pickupAddress"
+                rows="2"
+                formControlName="pickupAddress"
+                placeholder="Where the package is collected"
+                class="admin-input resize-y"
+                [ngClass]="invalid('pickupAddress') ? 'admin-input-invalid' : ''"
+              ></textarea>
+              @if (invalid('pickupAddress')) {
+                <p class="mt-1.5 text-xs text-red-600">Pickup address is required.</p>
+              }
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="pickupNote" class="admin-label">Pickup landmark / note (optional)</label>
+              <input
+                id="pickupNote"
+                type="text"
+                formControlName="pickupNote"
+                placeholder="e.g. Opposite the blue gate"
+                class="admin-input"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- Receiver -->
+        <section class="admin-card p-6">
+          <div class="flex items-center gap-3 border-b border-[#eef2f7] pb-4">
+            <span class="grid h-9 w-9 place-items-center rounded-lg bg-[#fb8e3a]/15 text-[#fb8e3a]">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" />
+              </svg>
+            </span>
+            <div>
+              <h2 class="text-base font-bold text-[#0d141c]">Receiver details</h2>
+              <p class="text-xs text-[#49709c]">The customer receiving the package (shown on the tracking page)</p>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 md:grid-cols-2">
+            <div>
+              <label for="receiverName" class="admin-label">Receiver name *</label>
+              <input
+                id="receiverName"
+                type="text"
+                formControlName="receiverName"
+                placeholder="e.g. Grace Hopper"
+                class="admin-input"
+                [ngClass]="invalid('receiverName') ? 'admin-input-invalid' : ''"
+              />
+              @if (invalid('receiverName')) {
+                <p class="mt-1.5 text-xs text-red-600">
+                  @if (form.controls.receiverName.hasError('required')) {
+                    Receiver name is required.
+                  } @else {
+                    Name must be at least 2 characters.
+                  }
+                </p>
+              }
+            </div>
+
+            <div>
+              <label for="receiverPhone" class="admin-label">Receiver phone (optional)</label>
+              <input
+                id="receiverPhone"
+                type="tel"
+                formControlName="receiverPhone"
+                placeholder="e.g. +234 802 345 6789"
+                class="admin-input"
+              />
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="receiverEmail" class="admin-label">Receiver email (optional)</label>
+              <input
+                id="receiverEmail"
+                type="email"
+                formControlName="receiverEmail"
+                placeholder="e.g. grace@example.com"
+                class="admin-input"
+                [ngClass]="invalid('receiverEmail') ? 'admin-input-invalid' : ''"
+              />
+              @if (invalid('receiverEmail')) {
+                <p class="mt-1.5 text-xs text-red-600">Enter a valid email address.</p>
+              }
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="deliveryAddress" class="admin-label">Delivery address *</label>
+              <textarea
+                id="deliveryAddress"
+                rows="2"
+                formControlName="deliveryAddress"
+                placeholder="Where the package is going"
+                class="admin-input resize-y"
+                [ngClass]="invalid('deliveryAddress') ? 'admin-input-invalid' : ''"
+              ></textarea>
+              @if (invalid('deliveryAddress')) {
+                <p class="mt-1.5 text-xs text-red-600">Delivery address is required.</p>
+              }
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="deliveryNote" class="admin-label">Delivery landmark / note (optional)</label>
+              <input
+                id="deliveryNote"
+                type="text"
+                formControlName="deliveryNote"
+                placeholder="e.g. Call on arrival, second floor"
+                class="admin-input"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- Package -->
+        <section class="admin-card p-6">
+          <div class="flex items-center gap-3 border-b border-[#eef2f7] pb-4">
+            <span class="grid h-9 w-9 place-items-center rounded-lg bg-[#fb8e3a]/15 text-[#fb8e3a]">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3.3 7.3L12 12l8.7-4.7M12 22V12" />
+              </svg>
+            </span>
+            <div>
+              <h2 class="text-base font-bold text-[#0d141c]">Package details</h2>
+              <p class="text-xs text-[#49709c]">What is being shipped</p>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 md:grid-cols-2">
+            <div class="md:col-span-2">
+              <label for="packageDescription" class="admin-label">Package description *</label>
+              <input
+                id="packageDescription"
+                type="text"
+                formControlName="packageDescription"
+                placeholder="e.g. Laptop and charger"
+                class="admin-input"
+                [ngClass]="invalid('packageDescription') ? 'admin-input-invalid' : ''"
+              />
+              @if (invalid('packageDescription')) {
+                <p class="mt-1.5 text-xs text-red-600">Package description is required.</p>
+              }
+            </div>
+
+            <div>
+              <label for="packageType" class="admin-label">Package type (optional)</label>
+              <select id="packageType" formControlName="packageType" class="admin-input">
+                <option value="">Not specified</option>
+                @for (type of packageTypes; track type) {
+                  <option [value]="type">{{ packageTypeLabels[type] }}</option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <label for="quantity" class="admin-label">Quantity</label>
+              <input id="quantity" type="number" min="1" step="1" formControlName="quantity" class="admin-input" />
+            </div>
+
+            <div>
+              <label for="weightKg" class="admin-label">Weight in kg (optional)</label>
+              <input id="weightKg" type="number" min="0" step="0.1" formControlName="weightKg" placeholder="e.g. 2.5" class="admin-input" />
+            </div>
+
+            <div>
+              <label for="declaredValue" class="admin-label">Declared value in ₦ (optional, internal)</label>
+              <input id="declaredValue" type="number" min="0" step="100" formControlName="declaredValue" placeholder="e.g. 50000" class="admin-input" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="serviceType" class="admin-label">Service type (optional)</label>
+              <select id="serviceType" formControlName="serviceType" class="admin-input">
+                <option value="">Not specified</option>
+                @for (type of serviceTypes; track type) {
+                  <option [value]="type">{{ serviceTypeLabels[type] }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="packageNote" class="admin-label">Package handling note (optional, internal)</label>
+              <textarea
+                id="packageNote"
+                rows="2"
+                formControlName="packageNote"
+                placeholder="e.g. Keep upright, do not bend"
+                class="admin-input resize-y"
+              ></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dispatch -->
+        <section class="admin-card p-6">
+          <div class="flex items-center gap-3 border-b border-[#eef2f7] pb-4">
+            <span class="grid h-9 w-9 place-items-center rounded-lg bg-[#fb8e3a]/15 text-[#fb8e3a]">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+            </span>
+            <div>
+              <h2 class="text-base font-bold text-[#0d141c]">Dispatch details</h2>
+              <p class="text-xs text-[#49709c]">Reference, starting location, expected arrival and status</p>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 md:grid-cols-2">
+            <div class="md:col-span-2">
+              <label for="referenceNumber" class="admin-label">Reference number (optional)</label>
+              <input
+                id="referenceNumber"
+                type="text"
+                formControlName="referenceNumber"
+                placeholder="e.g. PO-2026-0042"
+                class="admin-input"
+              />
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="currentLocation" class="admin-label">Current location (optional)</label>
+              <input
+                id="currentLocation"
+                type="text"
+                formControlName="currentLocation"
+                placeholder="e.g. Ikeja, Lagos (defaults to pickup address)"
+                class="admin-input"
+              />
+            </div>
+
+            <div>
+              <label for="eta" class="admin-label">Estimated arrival (optional)</label>
+              <input id="eta" type="datetime-local" formControlName="eta" class="admin-input" />
+              <p class="mt-1.5 text-xs text-[#49709c]">Shown to customers on the tracking page.</p>
+            </div>
+
+            <div>
+              <label for="initialStatus" class="admin-label">Initial status</label>
+              <select id="initialStatus" formControlName="initialStatus" class="admin-input">
+                @for (status of statuses; track status) {
+                  <option [value]="status">{{ statusLabel(status) }}</option>
+                }
+              </select>
+              <div class="mt-2">
+                <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold" [ngClass]="badgeClass(form.controls.initialStatus.value)">
+                  {{ statusLabel(form.controls.initialStatus.value) }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <a routerLink="/deliveries" class="btn-outline">Cancel</a>
+        <button type="submit" class="btn-primary" [disabled]="loading()">
+          @if (loading()) {
+            <span class="h-4 w-4 animate-spin rounded-full border-2 border-[#0d141c]/30 border-t-[#0d141c]"></span>
+            Creating order…
+          } @else {
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6L9 17l-5-5" />
+            </svg>
+            Create order
+          }
+        </button>
+      </div>
+    </form>
+  }
+</div>

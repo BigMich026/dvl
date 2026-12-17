@@ -1,0 +1,228 @@
+<main class="md:pt-32 pt-24 flex flex-col items-center gap-16 bg-slate-50">
+  <section class="hero min-h-[480px] md:w-[60%] w-[95%] flex flex-col items-center justify-center max-w-[960px] rounded-lg">
+    <div class="w-full flex flex-col gap-2 text-center px-3">
+      <h1 class="text-white text-5xl font-bold">
+        Track Your <span class="text-[#FB8E3A] font-black">Deliveries</span> with Ease
+      </h1>
+      <h2 class="text-white max-w-[40rem] mx-auto">
+        <span class="text-[#FB8E3A] md:text-xl font-semibold">DVLExpress</span> provides real-time
+        tracking and updates for all your shipments. Stay informed every step of the way.
+      </h2>
+    </div>
+    <form
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      class="w-full flex md:flex-row flex-col items-center justify-center gap-6 mt-8"
+      novalidate
+    >
+      <div class="bg-white flex items-center" [class.invalid]="trackingInvalid">
+        <div class="text-[#49709c] flex bg-slate-50 items-center justify-center pl-[15px] border-r-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
+            <path
+              d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"
+            ></path>
+          </svg>
+        </div>
+        <input
+          type="text"
+          formControlName="trackingId"
+          placeholder="Enter your tracking number"
+          class="p-3 text-sm focus:outline-none md:min-w-[400px] min-w-[250px]"
+          required
+        />
+      </div>
+      <button type="submit" class="bg-blue-500 text-white px-16 py-3 rounded-[6px] text-sm font-semibold cursor-pointer">
+        Track
+      </button>
+    </form>
+    @if (trackingInvalid) {
+      <p class="text-sm text-red-400 mt-2">Enter your tracking number to continue.</p>
+    }
+  </section>
+
+  <section class="w-full flex items-center justify-center flex-col gap-10">
+    <div class="md:w-[60%] w-[90%] max-w-[960px] flex flex-col gap-4 md:text-left text-center">
+      <h1 class="text-[#0d141c] tracking-light md:text-3xl text-2xl font-bold">Why Choose DVLExpress?</h1>
+      <p class="text-[#0d141c]">
+        We offer a comprehensive suite of features designed to make delivery tracking simple and efficient.
+      </p>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
+        <div class="flex flex-1 gap-3 rounded-lg border border-[#cedae8] bg-slate-50 p-4 flex-col">
+          <div class="text-[#FB8E3A] flex items-center justify-center md:justify-start">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+              <path
+                d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z"
+              ></path>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h2 class="text-[#0d141c] text-base font-bold leading-tight">Real-Time Tracking</h2>
+            <p class="text-[#49709c] text-sm font-normal leading-normal">
+              Get live updates on your package's location and status.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-1 gap-3 rounded-lg border border-[#cedae8] bg-slate-50 p-4 flex-col">
+          <div class="text-[#FB8E3A] flex items-center justify-center md:justify-start">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+              <path
+                d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"
+              ></path>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h2 class="text-[#0d141c] text-base font-bold leading-tight">Global Coverage</h2>
+            <p class="text-[#49709c] text-sm font-normal leading-normal">
+              Track shipments from anywhere in the world with our extensive network.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-1 gap-3 rounded-lg border border-[#cedae8] bg-slate-50 p-4 flex-col">
+          <div class="text-[#FB8E3A] flex items-center justify-center md:justify-start">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+              <path
+                d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"
+              ></path>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h2 class="text-[#0d141c] text-base font-bold leading-tight">Fast Updates</h2>
+            <p class="text-[#49709c] text-sm font-normal leading-normal">
+              Receive instant notifications about your delivery progress.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="md:w-[60%] w-[90%] max-w-[960px] flex flex-col gap-4">
+      <div class="flex flex-col gap-4 md:text-left text-center">
+        <h1 class="text-[#0d141c] tracking-light md:text-3xl text-2xl font-bold">Our Services</h1>
+        <p class="text-[#0d141c]">
+          DVLExpress offers a range of services to meet your delivery needs, from local to international shipments.
+        </p>
+      </div>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
+        <div class="flex flex-col gap-3 pb-3">
+          <div
+            class="w-full md:bg-center bg-top bg-no-repeat aspect-video bg-cover rounded-lg"
+            style="background-image: url('/images/service-local-delivery.png')"
+          ></div>
+          <div>
+            <p class="text-[#0d141c] text-base font-medium leading-normal">Local Delivery</p>
+            <p class="text-[#49709c] text-sm font-normal leading-normal">Fast and reliable delivery within your city.</p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-3 pb-3">
+          <div
+            class="w-full bg-center bg-no-repeat aspect-video bg-cover rounded-lg"
+            style="background-image: url('/images/service-international.png')"
+          ></div>
+          <div>
+            <p class="text-[#0d141c] text-base font-medium leading-normal">International Shipping</p>
+            <p class="text-[#49709c] text-sm font-normal leading-normal">Ship packages worldwide with our trusted partners.</p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-3 pb-3">
+          <div
+            class="w-full bg-center bg-no-repeat aspect-video bg-cover rounded-lg"
+            style="background-image: url('/images/service-express.png')"
+          ></div>
+          <div>
+            <p class="text-[#0d141c] text-base font-medium leading-normal">Express Services</p>
+            <p class="text-[#49709c] text-sm font-normal leading-normal">
+              Need it fast? Choose our express option for expedited delivery.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="md:w-[80%] w-[90%] md:my-24 my-14">
+      <div class="w-full grid md:grid-cols-2 grid-cols-1 gap-20">
+        <div class="md:order-1 order-2">
+          <h1 class="text-[#2e3032] md:text-4xl text-3xl font-semibold mb-6 md:text-left text-center">
+            The DVL Difference
+          </h1>
+          <div class="flex flex-col gap-6">
+            <div>
+              <div class="flex items-center gap-4">
+                <img src="/images/cup.svg" alt="" class="md:w-[50px] w-[35px] md:h-[50px] h-[35px]" />
+                <h5 class="md:text-2xl text-xl font-medium">We Grow our people</h5>
+              </div>
+              <ul class="list-disc list-inside pl-3 flex flex-col gap-1">
+                <li class="md:text-lg">Best driver training</li>
+                <li class="md:text-lg">Specific growth plan</li>
+                <li class="md:text-lg">Progressive pay structure</li>
+                <li class="md:text-lg">Great benefits</li>
+                <li class="md:text-lg">One of the lowest turnover rates in the industry</li>
+              </ul>
+            </div>
+            <div>
+              <div class="flex items-center gap-4">
+                <img src="/images/road.svg" alt="" class="md:w-[50px] w-[35px] md:h-[50px] h-[35px]" />
+                <h5 class="md:text-2xl text-xl font-medium">Driving for a change</h5>
+              </div>
+              <ul class="list-disc list-inside pl-3 flex flex-col gap-1">
+                <li class="md:text-lg">Gym &amp; Massage Room On-site</li>
+                <li class="md:text-lg">Drivers from over 20 countries</li>
+                <li class="md:text-lg">Cents from every mile goes towards building an orphanage school</li>
+                <li class="md:text-lg">A culture based on uniting and celebrating differences</li>
+                <li class="md:text-lg">Being a part of something that makes the world better</li>
+                <li class="md:text-lg">Increasing sustainability</li>
+              </ul>
+            </div>
+            <div>
+              <div class="flex items-center gap-4">
+                <img src="/images/star.svg" alt="" class="md:w-[50px] w-[35px] md:h-[50px] h-[35px]" />
+                <h5 class="md:text-2xl text-xl font-medium">Innovation</h5>
+              </div>
+              <ul class="list-disc list-inside pl-3 flex flex-col gap-1">
+                <li class="md:text-lg">Our own software combining TMS, GPS, ELD, Inventory &amp; more</li>
+                <li class="md:text-lg">Training technologies for better service</li>
+                <li class="md:text-lg">Integrating Electric Trucks</li>
+                <li class="md:text-lg">Mobile Fleet management</li>
+                <li class="md:text-lg">Oversize Permits</li>
+                <li class="md:text-lg">Consulting &amp; marketing for individual business growth</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="relative md:order-2 order-1">
+          <img src="/images/img1.webp" alt="" class="w-full h-full object-cover rounded-lg" />
+        </div>
+      </div>
+      <div class="grid md:grid-cols-3 grid-cols-1 gap-4 md:mt-48 mt-16 py-16 border-t border-b border-[#cedae8] bg-slate-50">
+        <div class="flex items-center md:justify-center justify-start gap-2">
+          <span class="text-6xl font-bold">150+</span>
+          <p class="text-xl">Trucks in a Fleet</p>
+        </div>
+        <div class="flex items-center md:justify-center justify-start gap-2">
+          <span class="text-6xl font-bold">211+</span>
+          <p class="text-xl">Employees</p>
+        </div>
+        <div class="flex items-center md:justify-center justify-start gap-2">
+          <span class="text-6xl font-bold">204+</span>
+          <p class="text-xl">Satisfied Clients</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="w-full py-24 md:px-14 px-6 bg-[#f5a02b] flex md:flex-row flex-col justify-center md:gap-24 gap-6 md:my-10 my-6 text-center md:text-left">
+      <div>
+        <h3 class="text-white md:text-4xl text-3xl font-bold mb-2">Our Mission</h3>
+        <p class="text-white md:text-xl font-normal leading-normal max-w-[500px] mx-auto">
+          To be a sustainable, conscious, and innovative leader in the trucking industry.
+        </p>
+      </div>
+      <div class="bg-white w-[2px]"></div>
+      <div>
+        <h3 class="text-white md:text-4xl text-3xl font-bold mb-2">Our Vision</h3>
+        <p class="text-white md:text-xl font-normal leading-normal max-w-[500px] mx-auto">
+          Be an example for transportation companies in diversity, technological innovation, and driver development,
+          and to provide the most valuable supply chain efficiencies our customers have ever seen.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>

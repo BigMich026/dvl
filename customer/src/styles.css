@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  --color-orange: #fb8e3a;
+  --color-ink: #0d141c;
+  --color-muted: #49709c;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  /* Same breakpoints as the legacy Tailwind config so spacing matches. */
+  --breakpoint-sm: 576px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1200px;
+  --breakpoint-2xl: 1400px;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  .hero {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.7) 100%),
+      url("/images/hero.png");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+  }
+  .about-us {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.7) 100%),
+      url("/images/about-us.jpg");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+  }
+  .contact-us {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.7) 100%),
+      url("/images/contacts.png");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+  }
+  /* Keep the support agent from sitting behind the heading on narrow screens. */
+  @media (max-width: 575px) {
+    .contact-us {
+      background-position: 20% center;
+    }
+  }
+  .active-link {
+    color: var(--color-orange);
+    font-weight: 600;
+  }
+  .active {
+    animation: blink 2.5s infinite;
+  }
+  .disabled {
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  .invalid {
+    border-color: #dc2626 !important;
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}

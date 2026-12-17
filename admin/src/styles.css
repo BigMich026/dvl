@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --color-orange: #fb8e3a;
+  --color-ink: #0d141c;
+  --color-muted: #49709c;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  /* Same breakpoints as the legacy Tailwind config. */
+  --breakpoint-sm: 576px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1200px;
+  --breakpoint-2xl: 1400px;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  .hero {
+    background-image: linear-gradient(rgba(13, 20, 28, 0.5) 0%, rgba(13, 20, 28, 0.88) 100%),
+      url("/images/delivery.png");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .admin-card {
+    @apply rounded-2xl border border-[#e7edf4] bg-white shadow-[0_1px_2px_rgba(13,20,28,0.04)];
+  }
+
+  .admin-label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#49709c];
+  }
+
+  .admin-input {
+    @apply w-full rounded-lg border border-[#cedae8] bg-white px-3.5 py-2.5 text-sm text-[#0d141c] placeholder:text-slate-400 transition-colors focus:border-[#fb8e3a] focus:outline-none focus:ring-2 focus:ring-[#fb8e3a]/20;
+  }
+  .admin-input-invalid {
+    @apply border-red-500 focus:border-red-500 focus:ring-red-500/20;
+  }
+
+  .btn-primary {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#fb8e3a] px-4 py-2.5 text-sm font-semibold text-[#0d141c] transition-colors hover:bg-[#f0822c] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-dark {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0d141c] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1c2733] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-outline {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#cedae8] bg-white px-4 py-2.5 text-sm font-semibold text-[#0d141c] transition-colors hover:border-[#fb8e3a] hover:text-[#b45309] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-danger {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-outline-danger {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+}

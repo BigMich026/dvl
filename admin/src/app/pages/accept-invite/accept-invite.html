@@ -1,0 +1,147 @@
+<div class="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10">
+  <div class="w-full max-w-lg">
+    <div class="mb-6 flex flex-col items-center text-center">
+      <img src="/images/logo.svg" alt="DVL Express" class="h-14 w-auto" />
+      <span class="mt-2 rounded-full bg-[#fb8e3a]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#b45309]">Admin</span>
+    </div>
+
+    @if (!hasToken()) {
+      <div class="admin-card p-7 text-center sm:p-8">
+        <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-red-50 text-red-600">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v4M12 16h.01" />
+          </svg>
+        </div>
+        <h1 class="mt-4 text-xl font-bold text-[#0d141c]">Invite link is incomplete</h1>
+        <p class="mt-2 text-sm text-[#49709c]">
+          This page needs an invite token. Ask an administrator to resend your invitation link.
+        </p>
+        <a routerLink="/login" class="btn-outline mt-6">Back to sign in</a>
+      </div>
+    } @else if (result(); as res) {
+      <div class="admin-card p-7 sm:p-8">
+        <div class="flex items-center gap-3">
+          <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6L9 17l-5-5" />
+            </svg>
+          </span>
+          <div>
+            <h1 class="text-2xl font-bold text-[#0d141c]">Account created</h1>
+            <p class="text-sm text-[#49709c]">Welcome aboard, {{ res.user.email }}</p>
+          </div>
+        </div>
+
+        <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p class="font-semibold">Set up your authenticator app now</p>
+          <p class="mt-1 text-amber-800">
+            The secret below is shown only once. Add it to Google Authenticator, Authy, 1Password or
+            any TOTP app, then use the 6-digit code it generates to sign in.
+          </p>
+        </div>
+
+        <div class="mt-5 space-y-4">
+          <div>
+            <span class="admin-label">Manual setup key</span>
+            <div class="flex items-center gap-2">
+              <code class="min-w-0 flex-1 truncate rounded-lg border border-[#cedae8] bg-slate-50 px-3.5 py-2.5 font-mono text-sm font-semibold tracking-wider text-[#0d141c]">{{ res.totpSecret }}</code>
+              <button type="button" class="btn-outline shrink-0" (click)="copy('secret', res.totpSecret)">
+                {{ copiedField() === 'secret' ? 'Copied!' : 'Copy' }}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <span class="admin-label">Authenticator URI</span>
+            <div class="flex items-center gap-2">
+              <code class="min-w-0 flex-1 truncate rounded-lg border border-[#cedae8] bg-slate-50 px-3.5 py-2.5 font-mono text-xs text-[#49709c]">{{ res.totpUri }}</code>
+              <button type="button" class="btn-outline shrink-0" (click)="copy('uri', res.totpUri)">
+                {{ copiedField() === 'uri' ? 'Copied!' : 'Copy' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <a routerLink="/login" class="btn-primary mt-7 w-full py-3">Continue to sign in</a>
+      </div>
+    } @else {
+      <div class="admin-card p-7 sm:p-8">
+        <h1 class="text-2xl font-bold text-[#0d141c]">Create your account</h1>
+        <p class="mt-1 text-sm text-[#49709c]">
+          Choose a password for your admin account. You will set up two-factor authentication next.
+        </p>
+
+        @if (error()) {
+          <div class="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v4M12 16h.01" />
+            </svg>
+            <span>{{ error() }}</span>
+          </div>
+        }
+
+        <form class="mt-6 space-y-5" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div>
+            <label for="password" class="admin-label">Password</label>
+            <input
+              id="password"
+              type="password"
+              formControlName="password"
+              autocomplete="new-password"
+              placeholder="At least 8 characters"
+              class="admin-input"
+              [ngClass]="fieldInvalid('password') ? 'admin-input-invalid' : ''"
+            />
+            @if (fieldInvalid('password')) {
+              <p class="mt-1.5 text-xs text-red-600">
+                @if (form.controls.password.hasError('required')) {
+                  Password is required.
+                } @else {
+                  Password must be at least 8 characters.
+                }
+              </p>
+            }
+          </div>
+
+          <div>
+            <label for="confirmPassword" class="admin-label">Confirm password</label>
+            <input
+              id="confirmPassword"
+              type="password"
+              formControlName="confirmPassword"
+              autocomplete="new-password"
+              placeholder="Repeat your password"
+              class="admin-input"
+              [ngClass]="fieldInvalid('confirmPassword') ? 'admin-input-invalid' : ''"
+            />
+            @if (fieldInvalid('confirmPassword')) {
+              <p class="mt-1.5 text-xs text-red-600">
+                @if (form.controls.confirmPassword.hasError('required')) {
+                  Please confirm your password.
+                } @else {
+                  Passwords do not match.
+                }
+              </p>
+            }
+          </div>
+
+          <button type="submit" class="btn-primary w-full py-3" [disabled]="loading()">
+            @if (loading()) {
+              <span class="h-4 w-4 animate-spin rounded-full border-2 border-[#0d141c]/30 border-t-[#0d141c]"></span>
+              Creating account…
+            } @else {
+              Create account
+            }
+          </button>
+        </form>
+
+        <p class="mt-6 text-center text-xs text-[#49709c]">
+          Already set up?
+          <a routerLink="/login" class="font-semibold text-[#b45309] hover:underline">Sign in instead</a>
+        </p>
+      </div>
+    }
+  </div>
+</div>
