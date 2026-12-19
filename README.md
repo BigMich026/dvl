@@ -60,8 +60,8 @@ Copy `api/.env.example` to `api/.env` and fill in the values before running the 
 | `CORS_ORIGINS` | Comma-separated exact frontend origins, no trailing slash (e.g. `https://customer.example.com,https://admin.example.com`) |
 | `MJ_APIKEY_PUBLIC` | Mailjet public key (contact form) |
 | `MJ_APIKEY_PRIVATE` | Mailjet private key (contact form) |
-| `CONTACT_TO_EMAIL` | `support@dvlexpress.services` |
-| `CONTACT_FROM_EMAIL` | `support@dvlexpress.services` |
+| `CONTACT_TO_EMAIL` | `support@dvlexpressdelivery.com` |
+| `CONTACT_FROM_EMAIL` | `support@dvlexpressdelivery.com` |
 | `JWT_EXPIRES_IN` | `8h` (optional) |
 | `RATE_LIMIT_WINDOW_MS` / `RATE_LIMIT_MAX` | `900000` / `5` (optional) |
 | `INVITE_TTL_HOURS` | `24` (optional) |

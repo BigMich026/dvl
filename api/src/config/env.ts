@@ -20,8 +20,8 @@ const envSchema = z.object({
   INVITE_TTL_HOURS: z.coerce.number().int().positive().default(24),
   MJ_APIKEY_PUBLIC: z.string().optional(),
   MJ_APIKEY_PRIVATE: z.string().optional(),
-  CONTACT_TO_EMAIL: z.string().email().default('support@dvlexpress.services'),
-  CONTACT_FROM_EMAIL: z.string().email().default('support@dvlexpress.services'),
+  CONTACT_TO_EMAIL: z.string().email().default('support@dvlexpressdelivery.com'),
+  CONTACT_FROM_EMAIL: z.string().email().default('support@dvlexpressdelivery.com'),
 });
 
 const parsed = envSchema.safeParse(process.env);
