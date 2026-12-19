@@ -45,7 +45,8 @@ router.post('/', async (req, res) => {
       {
         From: { Email: env.CONTACT_FROM_EMAIL, Name: 'DVL Express Support' },
         To: [{ Email: env.CONTACT_TO_EMAIL, Name: 'DVL Express Support' }],
-        Subject: 'Contact Form Submission',
+        ReplyTo: { Email: email, Name: name },
+        Subject: `Contact Form Submission — ${name}`,
         TextPart: 'DVL Express Contact Form',
         HTMLPart: html,
       },
