@@ -9,6 +9,11 @@ const envSchema = z.object({
   TOTP_ENCRYPTION_KEY: z
     .string()
     .regex(/^[0-9a-fA-F]{64}$/, 'TOTP_ENCRYPTION_KEY must be 64 hex characters (32 bytes)'),
+  TOTP_REQUIRED: z
+    .string()
+    .optional()
+    .default('false')
+    .transform((v) => ['true', '1', 'yes'].includes(v.toLowerCase())),
   CORS_ORIGINS: z.string().default(''),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(5),

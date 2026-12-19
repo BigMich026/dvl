@@ -45,9 +45,13 @@ export class LoginComponent {
     this.loading.set(true);
 
     this.auth.login(email.trim(), password).subscribe({
-      next: (challengeToken) => {
+      next: (result) => {
         this.loading.set(false);
-        this.challengeToken = challengeToken;
+        if (!result.mfaRequired) {
+          void this.router.navigate(['/dashboard']);
+          return;
+        }
+        this.challengeToken = result.challengeToken;
         this.email.set(email.trim());
         this.totpForm.reset();
         this.step.set('totp');

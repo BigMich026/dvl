@@ -32,16 +32,17 @@ export class MainLayoutComponent {
       path: '/deliveries',
       icon: 'M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8',
     },
-    {
-      label: 'Invites',
-      path: '/invites',
-      icon: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6',
-    },
-    {
-      label: 'Audit log',
-      path: '/audit',
-      icon: 'M9 12h6M9 16h6M9 8h6M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z',
-    },
+    // Hidden for now — re-enable when invites and audit log are needed again.
+    // {
+    //   label: 'Invites',
+    //   path: '/invites',
+    //   icon: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6',
+    // },
+    // {
+    //   label: 'Audit log',
+    //   path: '/audit',
+    //   icon: 'M9 12h6M9 16h6M9 8h6M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z',
+    // },
   ];
 
   readonly user = computed(() => {

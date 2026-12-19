@@ -32,13 +32,28 @@ const loginSchema = z.object({
   password: z.string().min(1),
 });
 
-// Step 1: verify email + password, return a short-lived MFA challenge token.
+// Step 1: verify email + password. When TOTP is required return a short-lived
+// MFA challenge token; otherwise issue the access token directly.
 router.post('/login', authLimiter, async (req, res) => {
   const { email, password } = loginSchema.parse(req.body);
 
   const user = await prisma.adminUser.findUnique({ where: { email } });
   if (!user || !verifyPassword(password, user.passwordHash)) {
     throw new AppError(401, 'Invalid credentials');
+  }
+
+  if (!env.TOTP_REQUIRED) {
+    const token = signAccessToken({ id: user.id, email: user.email, role: user.role });
+    await writeAudit({ userId: user.id, action: 'auth.login', target: user.email });
+    res.json({
+      status: true,
+      data: {
+        mfaRequired: false,
+        token,
+        user: { id: user.id, email: user.email, role: user.role },
+      },
+    });
+    return;
   }
 
   const challengeToken = signMfaToken({ id: user.id, email: user.email, role: user.role });
@@ -52,6 +67,9 @@ const totpSchema = z.object({
 
 // Step 2: verify the TOTP code against the challenge token, issue the access JWT.
 router.post('/totp', authLimiter, async (req, res) => {
+  if (!env.TOTP_REQUIRED) {
+    throw new AppError(400, 'Two-factor authentication is disabled');
+  }
   const { challengeToken, code } = totpSchema.parse(req.body);
 
   let payload: any;

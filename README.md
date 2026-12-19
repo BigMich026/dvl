@@ -56,6 +56,7 @@ Copy `api/.env.example` to `api/.env` and fill in the values before running the 
 | `DATABASE_URL` | From the Railway PostgreSQL service |
 | `JWT_SECRET` | Long random string (`openssl rand -hex 32`) |
 | `TOTP_ENCRYPTION_KEY` | 64 hex characters (`openssl rand -hex 32`) |
+| `TOTP_REQUIRED` | Optional (`true`/`false`, default `false`). Set `true` to require the authenticator code at login. |
 | `CORS_ORIGINS` | Comma-separated exact frontend origins, no trailing slash (e.g. `https://customer.example.com,https://admin.example.com`) |
 | `MJ_APIKEY_PUBLIC` | Mailjet public key (contact form) |
 | `MJ_APIKEY_PRIVATE` | Mailjet private key (contact form) |

@@ -22,18 +22,38 @@ export class AuthService {
     return this._session()?.token ?? null;
   }
 
-  // Step 1 of sign-in: email + password, returns the short-lived MFA challenge token.
-  login(email: string, password: string): Observable<string> {
+  // Step 1 of sign-in: email + password. Depending on the API's TOTP_REQUIRED
+  // setting this either stores the session directly or returns an MFA challenge.
+  login(
+    email: string,
+    password: string,
+  ): Observable<{ mfaRequired: false } | { mfaRequired: true; challengeToken: string }> {
     return this.http
-      .post<ApiResponse<{ mfaRequired: boolean; challengeToken: string }>>(`${this.baseUrl}/login`, {
-        email,
-        password,
-      })
+      .post<
+        ApiResponse<{
+          mfaRequired: boolean;
+          challengeToken?: string;
+          token?: string;
+          user?: AuthUser;
+        }>
+      >(`${this.baseUrl}/login`, { email, password })
       .pipe(
         map((res) => {
-          const token = res.data?.challengeToken;
-          if (!token) throw new Error('Login challenge was missing from the response');
-          return token;
+          const data = res.data;
+          if (!data) throw new Error('Login response was missing');
+
+          if (!data.mfaRequired) {
+            if (!data.token || !data.user) {
+              throw new Error('Login session was missing from the response');
+            }
+            this.setSession({ token: data.token, user: data.user });
+            return { mfaRequired: false as const };
+          }
+
+          if (!data.challengeToken) {
+            throw new Error('Login challenge was missing from the response');
+          }
+          return { mfaRequired: true as const, challengeToken: data.challengeToken };
         }),
       );
   }
