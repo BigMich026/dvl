@@ -7,6 +7,7 @@ import contactRouter from './routes/contact';
 import authRouter from './routes/auth';
 import adminRouter from './routes/admin';
 import { errorHandler, notFound } from './middleware/error';
+import prisma from './lib/prisma';
 
 export function createApp() {
   const app = express();
@@ -35,8 +36,27 @@ export function createApp() {
   );
   app.use(express.json({ limit: '100kb' }));
 
-  app.get('/api/health', (_req, res) => {
-    res.json({ status: true, message: 'ok' });
+  app.get('/api/health', async (req, res) => {
+    if (req.query.deep !== '1') {
+      res.json({ status: true, message: 'ok' });
+      return;
+    }
+
+    // Deep check used to verify ON_HOLD is usable by both Prisma and Postgres.
+    try {
+      await prisma.delivery.findFirst({
+        where: { status: 'ON_HOLD' },
+        select: { id: true },
+      });
+      res.json({ status: true, message: 'ok', onHoldReady: true });
+    } catch (error) {
+      const reason =
+        (error as { code?: string; name?: string }).code ??
+        (error as { name?: string }).name ??
+        'unknown';
+      console.error('Deep health check failed:', error);
+      res.json({ status: true, message: 'ok', onHoldReady: false, reason });
+    }
   });
 
   app.use('/api/track', trackRouter);
