@@ -85,6 +85,7 @@ export class DeliveryDetailComponent {
     eta: [''],
     location: [''],
     note: [''],
+    eventAt: [''],
   });
 
   readonly detailsForm = this.fb.group({
@@ -112,12 +113,14 @@ export class DeliveryDetailComponent {
     status: ['SCHEDULED' as DeliveryStatus],
     location: [''],
     note: [''],
+    createdAt: [''],
   });
 
   readonly eventForm = this.fb.group({
     status: ['SCHEDULED' as DeliveryStatus],
     location: [''],
     note: [''],
+    createdAt: [''],
   });
 
   constructor() {
@@ -170,6 +173,7 @@ export class DeliveryDetailComponent {
       eta: toDateTimeLocal(detail.eta),
       location: '',
       note: '',
+      eventAt: '',
     });
   }
 
@@ -185,6 +189,8 @@ export class DeliveryDetailComponent {
     if (value.currentLocation.trim()) payload.currentLocation = value.currentLocation.trim();
     if (value.location.trim()) payload.location = value.location.trim();
     if (value.note.trim()) payload.note = value.note.trim();
+    const eventAt = fromDateTimeLocal(value.eventAt);
+    if (eventAt) payload.eventCreatedAt = eventAt;
 
     this.updating.set(true);
 
@@ -309,6 +315,7 @@ export class DeliveryDetailComponent {
       status: d.status,
       location: '',
       note: '',
+      createdAt: '',
     });
     this.addingEvent.set(true);
   }
@@ -326,6 +333,8 @@ export class DeliveryDetailComponent {
     const payload: CreateEventPayload = { status: value.status };
     if (value.location.trim()) payload.location = value.location.trim();
     if (value.note.trim()) payload.note = value.note.trim();
+    const createdAt = fromDateTimeLocal(value.createdAt);
+    if (createdAt) payload.createdAt = createdAt;
 
     this.savingEvent.set(true);
 
@@ -355,6 +364,7 @@ export class DeliveryDetailComponent {
       status: event.status,
       location: event.location ?? '',
       note: event.note ?? '',
+      createdAt: toDateTimeLocal(event.createdAt),
     });
     this.editingEventId.set(event.id);
   }
@@ -374,6 +384,8 @@ export class DeliveryDetailComponent {
       location: value.location.trim() || null,
       note: value.note.trim() || null,
     };
+    const createdAt = fromDateTimeLocal(value.createdAt);
+    if (createdAt) payload.createdAt = createdAt;
 
     this.savingEvent.set(true);
 

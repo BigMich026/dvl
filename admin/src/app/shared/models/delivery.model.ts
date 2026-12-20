@@ -152,6 +152,7 @@ export interface CreateOrderPayload extends OrderDetailsPayload {
   currentLocation?: string;
   eta?: string;
   initialStatus?: DeliveryStatus;
+  initialEventAt?: string;
 }
 
 // Empty optional fields are sent as '' (or null) so the API clears them.
@@ -180,12 +181,14 @@ export interface CreateEventPayload {
   status?: DeliveryStatus;
   location?: string;
   note?: string;
+  createdAt?: string;
 }
 
 export interface UpdateEventPayload {
   status?: DeliveryStatus;
   location?: string | null;
   note?: string | null;
+  createdAt?: string;
 }
 
 export interface CreatedOrderResult {
@@ -199,4 +202,5 @@ export interface UpdateDeliveryPayload {
   location?: string;
   note?: string;
   eta?: string | null;
+  eventCreatedAt?: string;
 }

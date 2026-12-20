@@ -60,6 +60,14 @@ const utcDate = z.preprocess((value) => {
   return /(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalized) ? normalized : `${normalized}Z`;
 }, z.coerce.date());
 
+// Timeline event timestamps may be backdated, but not set in the future
+// (small allowance for clock skew).
+const eventDate = utcDate.refine(
+  (date) => date.getTime() <= Date.now() + 5 * 60 * 1000,
+  { message: 'Event date cannot be in the future' },
+);
+const optionalEventDate = z.preprocess(blankToUndefined, eventDate.optional());
+
 // Create an order + its linked delivery (with a generated tracking number).
 const orderBaseSchema = z.object({
   senderName: z.string().trim().min(1).max(150),
@@ -89,6 +97,7 @@ const createOrderSchema = orderBaseSchema.extend({
   eta: z.preprocess(blankToUndefined, utcDate.optional()),
   initialStatus: deliveryStatusEnum.optional(),
   currentLocation: optionalText(200),
+  initialEventAt: optionalEventDate,
 });
 
 // Edit order details after creation. Explicitly-emptied fields are cleared (null).
@@ -118,11 +127,13 @@ const patchEventSchema = z.object({
   status: deliveryStatusEnum.optional(),
   location: clearableText(200),
   note: clearableText(500),
+  createdAt: optionalEventDate,
 });
 const createEventSchema = z.object({
   status: deliveryStatusEnum.optional(),
   location: optionalText(200),
   note: optionalText(500),
+  createdAt: optionalEventDate,
 });
 
 // The latest event is the source of truth for the delivery's current status/location.
@@ -147,7 +158,13 @@ async function syncDeliveryWithLatestEvent(
 
 router.post('/orders', async (req, res) => {
   const data = createOrderSchema.parse(req.body);
-  const { eta, initialStatus: requestedStatus, currentLocation, ...orderData } = data;
+  const {
+    eta,
+    initialStatus: requestedStatus,
+    currentLocation,
+    initialEventAt,
+    ...orderData
+  } = data;
   const trackingNumber = await generateUniqueTrackingNumber();
   const initialStatus = requestedStatus ?? 'SCHEDULED';
   const initialLocation = currentLocation ?? orderData.pickupAddress;
@@ -172,6 +189,7 @@ router.post('/orders', async (req, res) => {
         location: initialLocation,
         note: 'Delivery created',
         createdById: req.user!.id,
+        ...(initialEventAt ? { createdAt: initialEventAt } : {}),
       },
     });
 
@@ -229,7 +247,7 @@ router.get('/deliveries/:id', async (req, res) => {
       order: true,
       events: {
         include: { createdBy: { select: { id: true, email: true } } },
-        orderBy: { createdAt: 'asc' },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       },
     },
   });
@@ -244,6 +262,7 @@ const patchSchema = z.object({
   eta: z.preprocess(blankToNull, utcDate.nullable().optional()),
   location: z.string().trim().max(200).optional(),
   note: z.string().trim().max(500).optional(),
+  eventCreatedAt: optionalEventDate,
 });
 
 // Update a delivery; if a status is supplied, append a delivery_event.
@@ -271,8 +290,12 @@ router.patch('/deliveries/:id', async (req, res) => {
           location: data.location ?? data.currentLocation ?? delivery.currentLocation ?? null,
           note: data.note ?? null,
           createdById: req.user!.id,
+          ...(data.eventCreatedAt ? { createdAt: data.eventCreatedAt } : {}),
         },
       });
+      // A backdated status event may not be the newest event chronologically.
+      await syncDeliveryWithLatestEvent(tx, delivery.id);
+      return (await tx.delivery.findUniqueOrThrow({ where: { id: delivery.id } }));
     }
 
     return delivery;
@@ -345,6 +368,7 @@ router.post('/deliveries/:id/events', async (req, res) => {
         location: data.location ?? existing.currentLocation ?? null,
         note: data.note ?? null,
         createdById: req.user!.id,
+        ...(data.createdAt ? { createdAt: data.createdAt } : {}),
       },
     });
     await syncDeliveryWithLatestEvent(tx, existing.id);
@@ -355,7 +379,13 @@ router.post('/deliveries/:id/events', async (req, res) => {
     userId: req.user!.id,
     action: 'event.create',
     target: existing.id,
-    details: { eventId: event.id, status: event.status, location: event.location, note: event.note },
+    details: {
+      eventId: event.id,
+      status: event.status,
+      location: event.location,
+      note: event.note,
+      createdAt: event.createdAt,
+    },
   });
 
   res.status(201).json({ status: true, data: event });
@@ -376,6 +406,7 @@ router.patch('/deliveries/:id/events/:eventId', async (req, res) => {
         ...(data.status !== undefined ? { status: data.status } : {}),
         ...(data.location !== undefined ? { location: data.location } : {}),
         ...(data.note !== undefined ? { note: data.note } : {}),
+        ...(data.createdAt !== undefined ? { createdAt: data.createdAt } : {}),
       },
       include: { createdBy: { select: { id: true, email: true } } },
     });

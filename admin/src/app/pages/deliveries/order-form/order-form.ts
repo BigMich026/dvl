@@ -72,6 +72,7 @@ export class OrderFormComponent {
     currentLocation: [''],
     eta: [''],
     initialStatus: ['SCHEDULED' as DeliveryStatus],
+    initialEventAt: [''],
   });
 
   submit(): void {
@@ -86,6 +87,7 @@ export class OrderFormComponent {
     const weightKg = this.parseOptionalNumber(value.weightKg);
     const declaredValue = this.parseOptionalNumber(value.declaredValue);
     const eta = fromDateTimeLocal(value.eta) ?? undefined;
+    const initialEventAt = fromDateTimeLocal(value.initialEventAt) ?? undefined;
 
     const payload: CreateOrderPayload = {
       senderName: value.senderName.trim(),
@@ -109,6 +111,7 @@ export class OrderFormComponent {
       currentLocation: value.currentLocation.trim() || undefined,
       eta,
       initialStatus: value.initialStatus,
+      initialEventAt,
     };
 
     this.loading.set(true);
@@ -155,6 +158,7 @@ export class OrderFormComponent {
       currentLocation: '',
       eta: '',
       initialStatus: 'SCHEDULED',
+      initialEventAt: '',
     });
   }
 

@@ -415,6 +415,11 @@
                 </div>
               </div>
               <div>
+                <label for="new-event-date" class="admin-label">Event date &amp; time (optional)</label>
+                <input id="new-event-date" type="datetime-local" formControlName="createdAt" class="admin-input" />
+                <p class="mt-1 text-xs text-[#49709c]">Leave blank to use now. Set an earlier date to backdate this event.</p>
+              </div>
+              <div>
                 <label for="new-event-note" class="admin-label">Note (optional)</label>
                 <textarea id="new-event-note" rows="2" formControlName="note" placeholder="e.g. Package arrived at sorting hub" class="admin-input resize-y"></textarea>
               </div>
@@ -470,6 +475,11 @@
                             <label class="admin-label" [attr.for]="'ev-location-' + event.id">Location</label>
                             <input [id]="'ev-location-' + event.id" type="text" formControlName="location" placeholder="e.g. Ibadan, Oyo" class="admin-input" />
                           </div>
+                        </div>
+                        <div>
+                          <label class="admin-label" [attr.for]="'ev-date-' + event.id">Event date &amp; time</label>
+                          <input [id]="'ev-date-' + event.id" type="datetime-local" formControlName="createdAt" class="admin-input" />
+                          <p class="mt-1 text-xs text-[#49709c]">Changing the date can change the current delivery status if it reorders the timeline.</p>
                         </div>
                         <div>
                           <label class="admin-label" [attr.for]="'ev-note-' + event.id">Note</label>
@@ -568,6 +578,11 @@
               <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-[#49709c]">Timeline event (optional)</p>
 
               <div class="space-y-4">
+                <div>
+                  <label for="eventAt" class="admin-label">Event date &amp; time</label>
+                  <input id="eventAt" type="datetime-local" formControlName="eventAt" class="admin-input" />
+                  <p class="mt-1 text-xs text-[#49709c]">Leave blank to use now. Set an earlier time to backdate this update.</p>
+                </div>
                 <div>
                   <label for="location" class="admin-label">Event location</label>
                   <input

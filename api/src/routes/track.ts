@@ -29,7 +29,7 @@ router.get('/:trackingNumber', async (req, res) => {
     include: {
       order: true,
       events: {
-        orderBy: { createdAt: 'asc' },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
         select: { status: true, location: true, note: true, createdAt: true },
       },
     },
