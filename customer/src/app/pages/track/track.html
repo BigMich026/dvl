@@ -118,9 +118,12 @@
                   <div class="flex items-start gap-4">
                     <div class="flex flex-col items-center min-h-[100px]">
                       <div
-                        class="w-4 h-4 rounded-full bg-blue-500"
+                        class="w-4 h-4 rounded-full"
+                        [class.bg-red-500]="event.status === 'ON_HOLD'"
+                        [class.bg-blue-500]="event.status !== 'ON_HOLD'"
                         [class.ring-2]="$last"
-                        [class.ring-blue-500]="$last"
+                        [class.ring-red-500]="$last && event.status === 'ON_HOLD'"
+                        [class.ring-blue-500]="$last && event.status !== 'ON_HOLD'"
                         [class.active]="$last"
                       ></div>
                       @if (!$last) {

@@ -19,6 +19,7 @@ const deliveryStatusEnum = z.enum([
   'PICKED_UP',
   'IN_TRANSIT',
   'OUT_FOR_DELIVERY',
+  'ON_HOLD',
   'DELIVERED',
   'EXCEPTION',
 ]);

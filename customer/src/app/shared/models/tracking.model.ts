@@ -3,6 +3,7 @@ export type DeliveryStatus =
   | 'PICKED_UP'
   | 'IN_TRANSIT'
   | 'OUT_FOR_DELIVERY'
+  | 'ON_HOLD'
   | 'DELIVERED'
   | 'EXCEPTION';
 
@@ -11,6 +12,7 @@ export const STATUS_LABELS: Record<DeliveryStatus, string> = {
   PICKED_UP: 'Picked Up',
   IN_TRANSIT: 'In Transit',
   OUT_FOR_DELIVERY: 'Out for Delivery',
+  ON_HOLD: 'On Hold',
   DELIVERED: 'Delivered',
   EXCEPTION: 'Exception',
 };
@@ -20,6 +22,7 @@ export const STATUS_PILL_CLASSES: Record<DeliveryStatus, string> = {
   PICKED_UP: 'bg-indigo-50 text-indigo-700 border-indigo-200',
   IN_TRANSIT: 'bg-blue-50 text-blue-700 border-blue-200',
   OUT_FOR_DELIVERY: 'bg-amber-50 text-amber-800 border-amber-200',
+  ON_HOLD: 'bg-red-50 text-red-700 border-red-200',
   DELIVERED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   EXCEPTION: 'bg-red-50 text-red-700 border-red-200',
 };
